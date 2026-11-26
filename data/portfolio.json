@@ -1,0 +1,51 @@
+{
+  "note": "Positions entered by the client. The three seed positions are DEMO data.",
+  "currency": "USD",
+  "positions": [
+    {
+      "symbol": "AAPL",
+      "demo": true,
+      "qty": {
+        "value": 3,
+        "source": "client input, 2026-03-12",
+        "asOf": "2026-03-12"
+      },
+      "buyPrice": {
+        "value": 212.4,
+        "source": "client input, 2026-03-12",
+        "asOf": "2026-03-12"
+      },
+      "buyDate": "2026-03-12"
+    },
+    {
+      "symbol": "KO",
+      "demo": true,
+      "qty": {
+        "value": 10,
+        "source": "client input, 2026-05-04",
+        "asOf": "2026-05-04"
+      },
+      "buyPrice": {
+        "value": 66.8,
+        "source": "client input, 2026-05-04",
+        "asOf": "2026-05-04"
+      },
+      "buyDate": "2026-05-04"
+    },
+    {
+      "symbol": "MSFT",
+      "demo": true,
+      "qty": {
+        "value": 2,
+        "source": "client input, 2026-07-21",
+        "asOf": "2026-07-21"
+      },
+      "buyPrice": {
+        "value": 505.1,
+        "source": "client input, 2026-07-21",
+        "asOf": "2026-07-21"
+      },
+      "buyDate": "2026-07-21"
+    }
+  ]
+}

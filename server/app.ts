@@ -2,6 +2,9 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import express, { type Express, type Request, type RequestHandler, type Response } from 'express';
 import { SYMBOLS } from '../src/data/market.js';
+import { budgetInput } from '../src/agents/budget.js';
+import { convert } from '../src/tools/allocation.js';
+import { projectedFreeCapital } from '../src/tools/budget.js';
 import type { Kasica } from '../src/runtime/kasica.js';
 import type { ObservedEvent } from '../src/runtime/observer.js';
 import type { Currency, Lang, Report } from '../src/types.js';
@@ -11,7 +14,7 @@ const LANGS: Lang[] = ['sr', 'en'];
 /** Events the UI does not need (whole contexts / stream chunks). */
 const HIDDEN = new Set(['inference.stream', 'message_received.started', 'message_received.completed']);
 
-export type AppOptions = { staticDir?: string; mode: string; devMiddleware?: RequestHandler };
+export type AppOptions = { staticDir?: string; mode: string; devMiddleware?: RequestHandler; dataDir?: string };
 
 export function createApp(k: Kasica, opts: AppOptions): Express {
   const app = express();
@@ -19,6 +22,25 @@ export function createApp(k: Kasica, opts: AppOptions): Express {
   let inFlight: Promise<Report> | undefined;
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, mode: opts.mode, market: k.ctx.data.marketKind }));
+
+  // Free capital this month, computed by the same pure tool agent 1 uses (no LLM), in the living currency.
+  app.get('/api/summary', (_req, res) => {
+    const f = projectedFreeCapital(budgetInput(k.ctx));
+    const cur = k.state.settings.livingCurrency;
+    const conv = (x: typeof f.freeCapital) => convert(x, 'RSD', cur, k.state.fx);
+    res.json({
+      currency: cur,
+      freeCapital: conv(f.freeCapital),
+      balance: conv(f.balance),
+      projectedBalance: conv(f.projectedBalance),
+      buffer: conv(f.buffer),
+      asOf: f.freeCapital.asOf,
+    });
+  });
+
+  // Raw data files (synthetic / placeholder / public), so anyone can inspect every number the agents use.
+  const dataDir = resolve(opts.dataDir ?? 'data');
+  app.use('/data', express.static(dataDir, { index: false, dotfiles: 'deny' }));
 
   app.get('/api/settings', (_req, res) => res.json(k.state.settings));
   app.put('/api/settings', (req: Request, res: Response) => {

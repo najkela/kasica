@@ -1,0 +1,15 @@
+{
+  "note": "RSD per 1 unit of foreign currency. Target source: NBS srednji kurs on the report date.",
+  "USD": {
+    "value": 101.85,
+    "source": "PLACEHOLDER — illustrative value, not verified",
+    "asOf": "2026-11-20",
+    "target": "NBS srednji kurs, <date>"
+  },
+  "EUR": {
+    "value": 117.18,
+    "source": "PLACEHOLDER — illustrative value, not verified",
+    "asOf": "2026-11-20",
+    "target": "NBS srednji kurs, <date>"
+  }
+}

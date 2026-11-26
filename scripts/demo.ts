@@ -76,7 +76,7 @@ async function main(): Promise<void> {
       /* rely on the environment */
     }
     const key = process.env.OPENAI_API_KEY;
-    if (!key || key.startsWith('sk-your') || !process.env.OPENAI_BASE_URL) {
+    if (!key || key.includes('your-deepseek') || !process.env.OPENAI_BASE_URL) {
       console.error('Live mode needs OPENAI_API_KEY (DeepSeek key) and OPENAI_BASE_URL=https://api.deepseek.com in .env. Nothing was called.');
       process.exit(2);
     }

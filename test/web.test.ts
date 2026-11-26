@@ -48,6 +48,19 @@ async function readSse(until: (events: { event: string; data: any }[]) => boolea
 }
 
 describe('web server (mock mode)', () => {
+  it('serves the raw data files and the free-capital summary', async () => {
+    for (const f of ['avatar.json', 'prices.json', 'statement.json', 'brokers.json', 'fx.json', 'portfolio.json', 'market-snapshot/_meta.json']) {
+      const res = await fetch(`${base}/data/${f}`);
+      expect(res.status, f).toBe(200);
+      await res.json();
+    }
+    const sum = (await (await fetch(`${base}/api/summary`)).json()) as any;
+    expect(sum.currency).toBe('RSD');
+    expect(typeof sum.freeCapital.value).toBe('number');
+    expect(sum.freeCapital.source).toContain('Kasica calc');
+    expect(sum.freeCapital.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
   it('GET / returns 200', async () => {
     const res = await fetch(`${base}/`);
     expect(res.status).toBe(200);

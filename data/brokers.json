@@ -1,0 +1,212 @@
+{
+  "note": "Public information only. Fees are placeholders until the team fills real values. No legal or tax interpretation.",
+  "brokers": [
+    {
+      "id": "raiffeisen",
+      "name": "Raiffeisen banka a.d. Beograd (mTrader)",
+      "type": "Bank trading app (also for non-clients who open RSD and FX accounts)",
+      "regulator": "Komisija za hartije od vrednosti / NBS (bank)",
+      "licensedInSerbia": {
+        "value": true,
+        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
+        "asOf": "2026-11-20"
+      },
+      "investorProtectionFund": {
+        "value": true,
+        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
+        "asOf": "2026-11-20"
+      },
+      "commission": {
+        "percent": {
+          "value": 0.35,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": "https://www.raiffeisenbank.rs"
+        },
+        "minimum": {
+          "value": 9,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": "https://www.raiffeisenbank.rs"
+        },
+        "currency": "EUR"
+      },
+      "custodyFeeMonthly": {
+        "amount": {
+          "value": 2,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": "https://www.raiffeisenbank.rs"
+        },
+        "currency": "EUR"
+      },
+      "fxConversionPct": {
+        "value": 0.5,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-20",
+        "sourceUrl": "https://www.raiffeisenbank.rs"
+      },
+      "usefulTools": [
+        "stop-loss orders",
+        "bank app integration (RSD and FX accounts)"
+      ],
+      "riskyTools": []
+    },
+    {
+      "id": "ilirika",
+      "name": "Ilirika Investments a.d. Beograd",
+      "type": "Broker-dealer",
+      "regulator": "Komisija za hartije od vrednosti (licensed)",
+      "licensedInSerbia": {
+        "value": true,
+        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
+        "asOf": "2026-11-20"
+      },
+      "investorProtectionFund": {
+        "value": true,
+        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
+        "asOf": "2026-11-20"
+      },
+      "commission": {
+        "percent": {
+          "value": 0.3,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": "https://www.ilirika.rs"
+        },
+        "minimum": {
+          "value": 8,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": "https://www.ilirika.rs"
+        },
+        "currency": "EUR"
+      },
+      "custodyFeeMonthly": {
+        "amount": {
+          "value": 1.5,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": "https://www.ilirika.rs"
+        },
+        "currency": "EUR"
+      },
+      "fxConversionPct": {
+        "value": 0.4,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-20",
+        "sourceUrl": "https://www.ilirika.rs"
+      },
+      "usefulTools": [
+        "stop-loss orders",
+        "education / research"
+      ],
+      "riskyTools": []
+    },
+    {
+      "id": "kapitalrs",
+      "name": "Kapital RS Inc. a.d. Beograd",
+      "type": "Broker-dealer",
+      "regulator": "Komisija za hartije od vrednosti (supervised)",
+      "licensedInSerbia": {
+        "value": true,
+        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
+        "asOf": "2026-11-20"
+      },
+      "investorProtectionFund": {
+        "value": null,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-20",
+        "note": "Not stated in the team brief — fill in"
+      },
+      "commission": {
+        "percent": {
+          "value": 0.25,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": null
+        },
+        "minimum": {
+          "value": 10,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": null
+        },
+        "currency": "EUR"
+      },
+      "custodyFeeMonthly": {
+        "amount": {
+          "value": 2,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": null
+        },
+        "currency": "EUR"
+      },
+      "fxConversionPct": {
+        "value": 0.4,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-20",
+        "sourceUrl": null
+      },
+      "usefulTools": [
+        "stop-loss orders"
+      ],
+      "riskyTools": []
+    },
+    {
+      "id": "xtb",
+      "name": "XTB",
+      "type": "Foreign online broker",
+      "regulator": "Not licensed by the Serbian Securities Commission (foreign regulators)",
+      "licensedInSerbia": {
+        "value": false,
+        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
+        "asOf": "2026-11-20"
+      },
+      "investorProtectionFund": {
+        "value": false,
+        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register (Serbian fund)",
+        "asOf": "2026-11-20"
+      },
+      "commission": {
+        "percent": {
+          "value": 0,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": "https://www.xtb.com"
+        },
+        "minimum": {
+          "value": 0,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": "https://www.xtb.com"
+        },
+        "currency": "EUR"
+      },
+      "custodyFeeMonthly": {
+        "amount": {
+          "value": 0,
+          "source": "PLACEHOLDER — illustrative value, not verified",
+          "asOf": "2026-11-20",
+          "sourceUrl": "https://www.xtb.com"
+        },
+        "currency": "EUR"
+      },
+      "fxConversionPct": {
+        "value": 0.5,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-20",
+        "sourceUrl": "https://www.xtb.com"
+      },
+      "usefulTools": [
+        "stop-loss orders",
+        "education"
+      ],
+      "riskyTools": [
+        "CFDs with high leverage",
+        "frequent-trading incentives"
+      ]
+    }
+  ]
+}

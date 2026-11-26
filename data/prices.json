@@ -1,0 +1,233 @@
+{
+  "note": "Unit prices in RSD. Target source: Republički zavod za statistiku (RZS) average retail prices. All values are placeholders until the team fills real ones.",
+  "currency": "RSD",
+  "products": {
+    "chicken_breast": {
+      "name": "Pileće belo meso",
+      "unit": "kg",
+      "price": {
+        "value": 890,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "eggs_10": {
+      "name": "Jaja, 10 kom",
+      "unit": "pack",
+      "price": {
+        "value": 260,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "oats": {
+      "name": "Ovsene pahuljice",
+      "unit": "kg",
+      "price": {
+        "value": 330,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "rice": {
+      "name": "Pirinač",
+      "unit": "kg",
+      "price": {
+        "value": 250,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "greek_yogurt": {
+      "name": "Grčki jogurt 0.5 kg",
+      "unit": "cup",
+      "price": {
+        "value": 240,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "cottage_cheese": {
+      "name": "Posni sir 250 g",
+      "unit": "pack",
+      "price": {
+        "value": 190,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "broccoli": {
+      "name": "Brokoli",
+      "unit": "kg",
+      "price": {
+        "value": 420,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "bananas": {
+      "name": "Banane",
+      "unit": "kg",
+      "price": {
+        "value": 210,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "tuna_can": {
+      "name": "Tunjevina 160 g",
+      "unit": "can",
+      "price": {
+        "value": 260,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "olive_oil": {
+      "name": "Maslinovo ulje",
+      "unit": "l",
+      "price": {
+        "value": 1350,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "whey_protein": {
+      "name": "Whey protein 1 kg",
+      "unit": "kg",
+      "price": {
+        "value": 4300,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "creatine": {
+      "name": "Kreatin monohidrat",
+      "unit": "kg",
+      "price": {
+        "value": 5600,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    }
+  },
+  "services": {
+    "gym_membership": {
+      "name": "Mesečna članarina teretana",
+      "unit": "month",
+      "price": {
+        "value": 4500,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "gym_shake": {
+      "name": "Protein šejk u teretani",
+      "unit": "pc",
+      "price": {
+        "value": 350,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "massage": {
+      "name": "Sportska masaža",
+      "unit": "session",
+      "price": {
+        "value": 2500,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "cosmetics": {
+      "name": "Kozmetika i nega",
+      "unit": "basket",
+      "price": {
+        "value": 1100,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "cinema": {
+      "name": "Bioskop karta",
+      "unit": "ticket",
+      "price": {
+        "value": 650,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "restaurant": {
+      "name": "Večera sa prijateljima",
+      "unit": "visit",
+      "price": {
+        "value": 2400,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "concert": {
+      "name": "Koncert karta",
+      "unit": "ticket",
+      "price": {
+        "value": 4200,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "bar": {
+      "name": "Izlazak (kafić)",
+      "unit": "visit",
+      "price": {
+        "value": 1300,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "bus_ticket": {
+      "name": "BusPlus vožnja",
+      "unit": "ride",
+      "price": {
+        "value": 90,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "taxi": {
+      "name": "Taksi vožnja (prosek)",
+      "unit": "ride",
+      "price": {
+        "value": 750,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "fuel": {
+      "name": "Gorivo (dopuna)",
+      "unit": "fill",
+      "price": {
+        "value": 3200,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "car_repair": {
+      "name": "Servis automobila",
+      "unit": "job",
+      "price": {
+        "value": 19500,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    },
+    "weekend_trip": {
+      "name": "Vikend putovanje (Zlatibor)",
+      "unit": "trip",
+      "price": {
+        "value": 16800,
+        "source": "PLACEHOLDER — illustrative value, not verified",
+        "asOf": "2026-11-01"
+      }
+    }
+  }
+}

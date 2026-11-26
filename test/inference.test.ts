@@ -61,7 +61,7 @@ describe('inference config', () => {
   });
 
   it('live mode reads OPENAI_BASE_URL and OPENAI_API_KEY', () => {
-    const models = deepSeekModels({ OPENAI_BASE_URL: 'https://api.deepseek.com', OPENAI_API_KEY: 'sk-test' });
+    const models = deepSeekModels({ OPENAI_BASE_URL: 'https://api.deepseek.com', OPENAI_API_KEY: 'test-key' });
     expect(models.map((m) => m.specification.name)).toEqual(expect.arrayContaining(['deepseek-v4-flash', 'deepseek-v4-pro']));
     const ep = models[0]!.endpoint as unknown as { clientConfig: { baseURL: string } };
     expect(ep.clientConfig.baseURL).toBe('https://api.deepseek.com');

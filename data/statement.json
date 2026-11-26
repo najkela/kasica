@@ -1,0 +1,1179 @@
+{
+  "source": "Synthetic statement (seed 42)",
+  "asOf": "2026-11-20",
+  "seed": 42,
+  "currency": "RSD",
+  "period": {
+    "from": "2026-09-01",
+    "to": "2026-11-20"
+  },
+  "months": [
+    {
+      "month": "2026-09",
+      "profile": "expensive",
+      "note": "car repair + weekend trip + more dining out"
+    },
+    {
+      "month": "2026-10",
+      "profile": "cheap",
+      "note": "quiet month, fewer outings"
+    },
+    {
+      "month": "2026-11",
+      "profile": "normal",
+      "note": "current month, concert ticket pushes entertainment over plan"
+    }
+  ],
+  "openingBalance": {
+    "value": 120000,
+    "source": "avatar.json openingBalance (Synthetic demo avatar (Kasica test data))",
+    "asOf": "2026-09-01"
+  },
+  "transactions": [
+    {
+      "id": "t2",
+      "date": "2026-09-01",
+      "description": "Kirija (stan, Vračar)",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 70000,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-09-01"
+      },
+      "priceSource": "avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "rent"
+    },
+    {
+      "id": "t7",
+      "date": "2026-09-02",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2674,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-02"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t17",
+      "date": "2026-09-02",
+      "description": "Mesečna članarina teretana",
+      "category": "gym",
+      "direction": "out",
+      "amount": {
+        "value": 4500,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-02"
+      },
+      "priceSource": "prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t28",
+      "date": "2026-09-03",
+      "description": "Gorivo (dopuna)",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 3200,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-03"
+      },
+      "priceSource": "prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t30",
+      "date": "2026-09-04",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-04"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t1",
+      "date": "2026-09-05",
+      "description": "Zarada (neto)",
+      "category": "income",
+      "direction": "in",
+      "amount": {
+        "value": 215000,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-09-05"
+      },
+      "priceSource": "avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))"
+    },
+    {
+      "id": "t24",
+      "date": "2026-09-05",
+      "description": "Večera sa prijateljima",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 2400,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-05"
+      },
+      "priceSource": "prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t8",
+      "date": "2026-09-06",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2340,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-06"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t15",
+      "date": "2026-09-06",
+      "description": "Suplementi — Whey protein 1 kg",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 4300,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-06"
+      },
+      "priceSource": "prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t16",
+      "date": "2026-09-06",
+      "description": "Suplementi — Kreatin monohidrat",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1400,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-06"
+      },
+      "priceSource": "prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t32",
+      "date": "2026-09-06",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-06"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t9",
+      "date": "2026-09-09",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2415,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-09"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t21",
+      "date": "2026-09-09",
+      "description": "Sportska masaža",
+      "category": "comfort",
+      "direction": "out",
+      "amount": {
+        "value": 2500,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.massage (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-09"
+      },
+      "priceSource": "prices.json services.massage (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t3",
+      "date": "2026-09-10",
+      "description": "Komunalije i struja",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 12500,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-09-10"
+      },
+      "priceSource": "avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "utilities"
+    },
+    {
+      "id": "t20",
+      "date": "2026-09-11",
+      "description": "Protein šejk u teretani",
+      "category": "gym",
+      "direction": "out",
+      "amount": {
+        "value": 350,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-11"
+      },
+      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t4",
+      "date": "2026-09-12",
+      "description": "Telefon i internet",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 4600,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-09-12"
+      },
+      "priceSource": "avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "phone"
+    },
+    {
+      "id": "t10",
+      "date": "2026-09-13",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2538,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-13"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t23",
+      "date": "2026-09-13",
+      "description": "Vikend putovanje (Zlatibor)",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 16800,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.weekend_trip (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-13"
+      },
+      "priceSource": "prices.json services.weekend_trip (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t35",
+      "date": "2026-09-13",
+      "description": "Taksi vožnja (prosek)",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 750,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.taxi (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-13"
+      },
+      "priceSource": "prices.json services.taxi (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t6",
+      "date": "2026-09-15",
+      "description": "Pretplate (striming, cloud)",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 3200,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-09-15"
+      },
+      "priceSource": "avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "subscriptions"
+    },
+    {
+      "id": "t18",
+      "date": "2026-09-15",
+      "description": "Protein šejk u teretani",
+      "category": "gym",
+      "direction": "out",
+      "amount": {
+        "value": 350,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-15"
+      },
+      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t11",
+      "date": "2026-09-17",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2549,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-17"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t19",
+      "date": "2026-09-18",
+      "description": "Protein šejk u teretani",
+      "category": "gym",
+      "direction": "out",
+      "amount": {
+        "value": 350,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-18"
+      },
+      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t22",
+      "date": "2026-09-19",
+      "description": "Kozmetika i nega",
+      "category": "comfort",
+      "direction": "out",
+      "amount": {
+        "value": 1100,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cosmetics (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-19"
+      },
+      "priceSource": "prices.json services.cosmetics (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t26",
+      "date": "2026-09-19",
+      "description": "Izlazak (kafić)",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 1300,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bar (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-19"
+      },
+      "priceSource": "prices.json services.bar (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t12",
+      "date": "2026-09-20",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2559,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-20"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t27",
+      "date": "2026-09-20",
+      "description": "Bioskop karta",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 650,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-20"
+      },
+      "priceSource": "prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t34",
+      "date": "2026-09-21",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-21"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t36",
+      "date": "2026-09-21",
+      "description": "Servis automobila",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 19500,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.car_repair (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-21"
+      },
+      "priceSource": "prices.json services.car_repair (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t33",
+      "date": "2026-09-22",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-22"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t29",
+      "date": "2026-09-23",
+      "description": "Gorivo (dopuna)",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 3200,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-23"
+      },
+      "priceSource": "prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t13",
+      "date": "2026-09-24",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2682,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-24"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t5",
+      "date": "2026-09-25",
+      "description": "Rata keš kredita",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 18000,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-09-25"
+      },
+      "priceSource": "avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "loan"
+    },
+    {
+      "id": "t25",
+      "date": "2026-09-25",
+      "description": "Večera sa prijateljima",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 2400,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-25"
+      },
+      "priceSource": "prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t14",
+      "date": "2026-09-27",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2548,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-27"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t31",
+      "date": "2026-09-30",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-09-30"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t38",
+      "date": "2026-10-01",
+      "description": "Kirija (stan, Vračar)",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 70000,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-10-01"
+      },
+      "priceSource": "avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "rent"
+    },
+    {
+      "id": "t61",
+      "date": "2026-10-01",
+      "description": "Gorivo (dopuna)",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 3200,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-01"
+      },
+      "priceSource": "prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t63",
+      "date": "2026-10-01",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-01"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t43",
+      "date": "2026-10-02",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1882,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-02"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t54",
+      "date": "2026-10-02",
+      "description": "Mesečna članarina teretana",
+      "category": "gym",
+      "direction": "out",
+      "amount": {
+        "value": 4500,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-02"
+      },
+      "priceSource": "prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t64",
+      "date": "2026-10-03",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-03"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t52",
+      "date": "2026-10-04",
+      "description": "Suplementi — Whey protein 1 kg",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 4300,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-04"
+      },
+      "priceSource": "prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t37",
+      "date": "2026-10-05",
+      "description": "Zarada (neto)",
+      "category": "income",
+      "direction": "in",
+      "amount": {
+        "value": 215000,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-10-05"
+      },
+      "priceSource": "avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))"
+    },
+    {
+      "id": "t44",
+      "date": "2026-10-05",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1904,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-05"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t53",
+      "date": "2026-10-06",
+      "description": "Suplementi — Kreatin monohidrat",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1400,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-06"
+      },
+      "priceSource": "prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t45",
+      "date": "2026-10-08",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1878,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-08"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t39",
+      "date": "2026-10-10",
+      "description": "Komunalije i struja",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 12500,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-10-10"
+      },
+      "priceSource": "avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "utilities"
+    },
+    {
+      "id": "t58",
+      "date": "2026-10-10",
+      "description": "Bioskop karta",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 650,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-10"
+      },
+      "priceSource": "prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t40",
+      "date": "2026-10-12",
+      "description": "Telefon i internet",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 4600,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-10-12"
+      },
+      "priceSource": "avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "phone"
+    },
+    {
+      "id": "t46",
+      "date": "2026-10-12",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1976,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-12"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t62",
+      "date": "2026-10-12",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-12"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t56",
+      "date": "2026-10-13",
+      "description": "Protein šejk u teretani",
+      "category": "gym",
+      "direction": "out",
+      "amount": {
+        "value": 350,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-13"
+      },
+      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t42",
+      "date": "2026-10-15",
+      "description": "Pretplate (striming, cloud)",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 3200,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-10-15"
+      },
+      "priceSource": "avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "subscriptions"
+    },
+    {
+      "id": "t47",
+      "date": "2026-10-15",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1807,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-15"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t59",
+      "date": "2026-10-17",
+      "description": "Izlazak (kafić)",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 1300,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bar (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-17"
+      },
+      "priceSource": "prices.json services.bar (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t48",
+      "date": "2026-10-18",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1900,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-18"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t57",
+      "date": "2026-10-18",
+      "description": "Sportska masaža",
+      "category": "comfort",
+      "direction": "out",
+      "amount": {
+        "value": 2500,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.massage (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-18"
+      },
+      "priceSource": "prices.json services.massage (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t49",
+      "date": "2026-10-22",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1947,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-22"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t55",
+      "date": "2026-10-23",
+      "description": "Protein šejk u teretani",
+      "category": "gym",
+      "direction": "out",
+      "amount": {
+        "value": 350,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-23"
+      },
+      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t41",
+      "date": "2026-10-25",
+      "description": "Rata keš kredita",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 18000,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-10-25"
+      },
+      "priceSource": "avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "loan"
+    },
+    {
+      "id": "t50",
+      "date": "2026-10-26",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1945,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-26"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t51",
+      "date": "2026-10-29",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2049,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-29"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t60",
+      "date": "2026-10-29",
+      "description": "Bioskop karta",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 650,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-10-29"
+      },
+      "priceSource": "prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t66",
+      "date": "2026-11-01",
+      "description": "Kirija (stan, Vračar)",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 70000,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-11-01"
+      },
+      "priceSource": "avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "rent"
+    },
+    {
+      "id": "t70",
+      "date": "2026-11-02",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2294,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-02"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t77",
+      "date": "2026-11-02",
+      "description": "Mesečna članarina teretana",
+      "category": "gym",
+      "direction": "out",
+      "amount": {
+        "value": 4500,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-02"
+      },
+      "priceSource": "prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t65",
+      "date": "2026-11-05",
+      "description": "Zarada (neto)",
+      "category": "income",
+      "direction": "in",
+      "amount": {
+        "value": 215000,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-11-05"
+      },
+      "priceSource": "avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))"
+    },
+    {
+      "id": "t71",
+      "date": "2026-11-06",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2352,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-06"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t75",
+      "date": "2026-11-06",
+      "description": "Suplementi — Whey protein 1 kg",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 4300,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-06"
+      },
+      "priceSource": "prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t76",
+      "date": "2026-11-06",
+      "description": "Suplementi — Kreatin monohidrat",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 1400,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-06"
+      },
+      "priceSource": "prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t83",
+      "date": "2026-11-06",
+      "description": "Gorivo (dopuna)",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 3200,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-06"
+      },
+      "priceSource": "prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t80",
+      "date": "2026-11-07",
+      "description": "Koncert karta",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 4200,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.concert (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-07"
+      },
+      "priceSource": "prices.json services.concert (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t67",
+      "date": "2026-11-10",
+      "description": "Komunalije i struja",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 12500,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-11-10"
+      },
+      "priceSource": "avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "utilities"
+    },
+    {
+      "id": "t72",
+      "date": "2026-11-10",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2330,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-10"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t81",
+      "date": "2026-11-11",
+      "description": "Večera sa prijateljima",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 2400,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-11"
+      },
+      "priceSource": "prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t85",
+      "date": "2026-11-11",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-11"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t68",
+      "date": "2026-11-12",
+      "description": "Telefon i internet",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 4600,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-11-12"
+      },
+      "priceSource": "avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "phone"
+    },
+    {
+      "id": "t78",
+      "date": "2026-11-12",
+      "description": "Protein šejk u teretani",
+      "category": "gym",
+      "direction": "out",
+      "amount": {
+        "value": 350,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-12"
+      },
+      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t84",
+      "date": "2026-11-13",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-13"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t73",
+      "date": "2026-11-14",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2286,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-14"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t69",
+      "date": "2026-11-15",
+      "description": "Pretplate (striming, cloud)",
+      "category": "fixed",
+      "direction": "out",
+      "amount": {
+        "value": 3200,
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+        "asOf": "2026-11-15"
+      },
+      "priceSource": "avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+      "fixedId": "subscriptions"
+    },
+    {
+      "id": "t86",
+      "date": "2026-11-16",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-16"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t79",
+      "date": "2026-11-17",
+      "description": "Sportska masaža",
+      "category": "comfort",
+      "direction": "out",
+      "amount": {
+        "value": 2500,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.massage (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-17"
+      },
+      "priceSource": "prices.json services.massage (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t74",
+      "date": "2026-11-18",
+      "description": "Maxi/Idea — Pileće belo meso, Jaja, 10 kom, Ovsene pahuljice…",
+      "category": "food",
+      "direction": "out",
+      "amount": {
+        "value": 2536,
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-18"
+      },
+      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t82",
+      "date": "2026-11-19",
+      "description": "Bioskop karta",
+      "category": "entertainment",
+      "direction": "out",
+      "amount": {
+        "value": 650,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-19"
+      },
+      "priceSource": "prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)"
+    },
+    {
+      "id": "t87",
+      "date": "2026-11-19",
+      "description": "BusPlus vožnja",
+      "category": "transport",
+      "direction": "out",
+      "amount": {
+        "value": 90,
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "asOf": "2026-11-19"
+      },
+      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+    }
+  ]
+}
