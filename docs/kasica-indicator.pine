@@ -1,0 +1,14 @@
+//@version=6
+indicator("Kasica", overlay = true)
+
+//colorCandles = input.bool(true, "Color candles? (barcolor)")
+//useOverlay   = input.bool(false, "Alternativa: iscrtaj svece preko grafika (plotcandle)")
+
+fast = ta.ema(close, 55)
+slow = ta.ema(close, 76)
+macd = fast - slow
+sig1 = ta.sma(macd, 2) + fast
+
+lineColor = sig1[1] > sig1[0] ? color.red : color.lime
+
+plot(sig1, "Yellow", color = lineColor)

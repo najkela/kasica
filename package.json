@@ -1,0 +1,41 @@
+{
+  "name": "kasica",
+  "version": "1.0.0",
+  "description": "Kasica — multi-agent personal-finance assistant on the Mozaik runtime (JigJoy Black Friday AI Hackathon, finance track)",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "demo:mock": "tsx scripts/demo.ts --mode=mock",
+    "demo:live": "tsx scripts/demo.ts --mode=live",
+    "fetch:market": "tsx scripts/fetch-market.ts",
+    "gen:statement": "tsx scripts/generate-statement.ts",
+    "dev": "tsx server/index.ts --dev",
+    "build": "vite build",
+    "start": "tsx server/index.ts"
+  },
+  "keywords": [],
+  "author": "Nikola Najić, Krle, Deki",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@mozaik-ai/core": "4.2.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20.12"
+  }
+}

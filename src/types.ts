@@ -1,0 +1,141 @@
+/** Every number shown to the user is a Sourced value, computed by code. */
+export type Sourced<T> = { value: T; source: string; asOf: string };
+export type Currency = 'RSD' | 'USD' | 'EUR';
+export type Lang = 'sr' | 'en';
+
+export const PLACEHOLDER_SOURCE = 'PLACEHOLDER — illustrative value, not verified';
+export const FIXTURE_SOURCE = 'FIXTURE — not real market data';
+
+export function sourced<T>(value: T, source: string, asOf: string): Sourced<T> {
+  return { value, source, asOf };
+}
+
+export function isPlaceholderSource(source: string): boolean {
+  return source.includes('PLACEHOLDER') || source.includes('FIXTURE');
+}
+
+export type Settings = { lang: Lang; livingCurrency: Currency; investCurrency: Currency };
+export type FxRates = { USD: Sourced<number>; EUR: Sourced<number> };
+
+export type AgentKey = 'budget' | 'opportunities' | 'brokers' | 'portfolio' | 'judge';
+export const SPECIALISTS = ['budget', 'opportunities', 'brokers', 'portfolio'] as const;
+export type SpecialistKey = (typeof SPECIALISTS)[number];
+
+// ---------- Agent 1 ----------
+export type CategoryStatus = {
+  category: string;
+  plan: Sourced<number>;
+  spent: Sourced<number>;
+  deviationPct: Sourced<number>;
+  /** Spend expected by today if spending were linear over the month. */
+  proRataPlan: Sourced<number>;
+};
+export type BudgetResult = {
+  month: string;
+  balance: Sourced<number>;
+  income: Sourced<number>;
+  fixedCosts: { name: string; amount: Sourced<number>; paid: Sourced<boolean> }[];
+  categories: CategoryStatus[];
+  daysLeft: Sourced<number>;
+  projectedFreeCapital: Sourced<number>;
+  previousMonth: { month: string; variableSpent: Sourced<number>; currentVariableSpent: Sourced<number>; changePct: Sourced<number> };
+  advice: string[];
+};
+
+// ---------- Agent 2 ----------
+export type IndicatorResult = {
+  fast: Sourced<number>;
+  slow: Sourced<number>;
+  macd: Sourced<number>;
+  sig1: Sourced<number>;
+  sig1Prev: Sourced<number>;
+  signal: 'green' | 'red';
+  validBars: number;
+  note: string;
+};
+export type Position = { qty: Sourced<number>; amount: Sourced<number>; currency: 'USD'; sizedFor: 'default' | 'budget' };
+export type Candidate = {
+  symbol: string;
+  lastClose: Sourced<number>;
+  change30dPct: Sourced<number>;
+  volatility20dPct: Sourced<number>;
+  indicator: IndicatorResult;
+  position?: Position;
+  status: 'proposed' | 'watch' | 'rejected';
+  rejections: Rejection[];
+  reasoning: string;
+};
+export type Rejection = { symbol: string; by: 'budget' | 'brokers'; reason: string; reportId: string; version?: number };
+
+// ---------- Agent 3 ----------
+export type TradeCost = { tradeAmount: Sourced<number>; cost: Sourced<number>; costPct: Sourced<number>; currency: Currency };
+export type BrokerResult = {
+  id: string;
+  name: string;
+  type: string;
+  regulator: string;
+  investorProtectionFund: Sourced<boolean>;
+  sampleCosts: TradeCost[];
+  usefulTools: string[];
+  riskyTools: string[];
+  comment: string;
+};
+export type CandidateCost = { symbol: string; brokerId: string; brokerName: string; cost: TradeCost };
+
+// ---------- Agent 4 ----------
+export type PositionPL = {
+  symbol: string;
+  demo: boolean;
+  qty: Sourced<number>;
+  buyPrice: Sourced<number>;
+  buyDate: string;
+  lastClose: Sourced<number>;
+  costBasis: Sourced<number>;
+  value: Sourced<number>;
+  pl: Sourced<number>;
+  plPct: Sourced<number>;
+};
+export type PortfolioResult = {
+  currency: Currency;
+  positions: PositionPL[];
+  totalCost: Sourced<number>;
+  totalValue: Sourced<number>;
+  totalPl: Sourced<number>;
+  totalPlPct: Sourced<number>;
+  comment: string;
+  /** Positions without market data in the snapshot (not valued). */
+  unpriced?: string[];
+};
+
+// ---------- Agent 5 ----------
+export type DetailLine = {
+  label: string;
+  value: number | string | boolean | null;
+  unit?: string;
+  source?: string;
+  asOf?: string;
+  placeholder?: boolean;
+};
+export type CardId = 'budget' | 'opportunities' | 'broker' | 'portfolio' | 'main';
+export type ReportCard = {
+  id: CardId;
+  title: string;
+  headline: string;
+  /** Model-written comment (number-checked). */
+  comment?: string;
+  details: DetailLine[];
+  placeholderWarning?: string;
+  missing?: boolean;
+  disclaimer: string;
+};
+export type Report = {
+  id: string;
+  cards: ReportCard[];
+  removedUnsourced: string[];
+  missingAgents: SpecialistKey[];
+  rejections: Rejection[];
+  createdAt: string;
+};
+
+export type TimelineEntry = { agent: string; event: string; at: string; detail?: string };
+export type AgentRun = { agent: AgentKey; reportId: string; startedAt: number; finishedAt?: number };
