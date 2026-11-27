@@ -105,7 +105,7 @@ describe('web server (mock mode)', () => {
     const res = await fetch(`${base}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'Kakav je moj portfolio?' }) });
     const body = await res.json();
     expect(body.claimedBy).toEqual(['portfolio']);
-    expect(body.answer).toMatch(/Vaš portfolio vredi .* USD, a uloženo je/);
+    expect(body.answer).toMatch(/^Sa portfolijom ste u (plusu|minusu) .* USD/);
     expect((await fetch(`${base}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status).toBe(400);
   });
 

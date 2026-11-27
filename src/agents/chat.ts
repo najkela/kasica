@@ -9,16 +9,14 @@ import type { ChatTurn } from '../state.js';
 import { RULE_NUMBERS } from '../tools/allocation.js';
 import { SPECIALISTS, type Lang, type SpecialistKey } from '../types.js';
 import { collectNumbers, numbersInText, splitSentences } from './numbers.js';
+import { budgetTopic, describeQuestion, normalize, purchaseOfThing, stockMentions, wantsStockPick, type BudgetTopic } from './intent.js';
 import { toCyrillic, toLatin } from './script.js';
 import { freshContext } from './specialist.js';
 import { codeTool } from './tools.js';
 
 export type QuestionPayload = { questionId: string; question: string; lang: Lang; cyrillic?: boolean };
 
-/** Lower-case Latin without diacritics; Cyrillic is transliterated first (љ→lj, њ→nj, џ→dž, ђ→dj, ћ→c, ч→c, ш→s, ж→z). */
-export function normalize(text: string): string {
-  return toLatin(text).toLowerCase().replace(/đ/g, 'dj').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-}
+export { normalize };
 
 /** Each specialist decides by itself whether a question is in its domain (no central routing switch). */
 export const DOMAIN_KEYWORDS: Record<SpecialistKey, string[]> = {
@@ -27,12 +25,19 @@ export const DOMAIN_KEYWORDS: Record<SpecialistKey, string[]> = {
   opportunities: ['akcij', 'indikator', 'signal', 'zelen', 'crven', 'prilik', 'trend', 'deonic', 'stock', 'share', 'indicator', 'opportunit', 'green', 'red',
     'aapl', 'msft', 'nvda', 'googl', 'amzn', 'meta', 'tsla', 'jpm', 'jnj', 'xom', 'coca', 'apple', 'tesla', 'nvidia'],
   brokers: ['broker', 'provizij', 'naknad', 'fond', 'zastit', 'regulator', 'komisij', 'dozvol', 'licenc', 'mtrader', 'ilirika', 'kapital rs', 'xtb', 'raiffeisen', 'rajfajzen', 'commission', 'fee', 'leverage', 'poluga', 'trosak kupovine', 'licens', 'cheapest', 'najjeftin'],
-  portfolio: ['portfolio', 'portfelj', 'pozicij', 'dobit', 'gubit', 'profit', 'loss', 'p/l', 'moje investicije', 'my investments', 'ulozen', 'zarad', 'investicij'],
+  portfolio: ['portfolio', 'portfolij', 'portfelj', 'pozicij', 'dobit', 'gubit', 'profit', 'loss', 'p/l', 'moje investicije', 'my investments', 'ulozen', 'zarad', 'investicij'],
 };
 
 export function inDomain(key: SpecialistKey, question: string): boolean {
   const q = ` ${normalize(question).replace(/[^\p{L}\p{N}/ ]/gu, ' ')} `;
-  return DOMAIN_KEYWORDS[key].some((k) => (k.length <= 3 ? q.includes(` ${k.trim()} `) : q.includes(k)));
+  if (DOMAIN_KEYWORDS[key].some((k) => (k.length <= 3 ? q.includes(` ${k.trim()} `) : q.includes(k)))) return true;
+  // Beyond keywords: a named stock (or a request for a stock pick) is agent 2's; buying a thing is agent 1's.
+  if (key === 'opportunities') {
+    const st = stockMentions(question);
+    return st.known.length > 0 || st.unknown.length > 0 || wantsStockPick(question);
+  }
+  if (key === 'budget') return purchaseOfThing(question) !== undefined;
+  return false;
 }
 
 /** The chat turns before `questionId`, most recent last. */
@@ -145,8 +150,13 @@ export function specialistChatHandler(
         `[question:${questionId}] Language: ${lang}.`,
         `Recent conversation:\n${conversationText(ctx, questionId)}`,
         `Latest report:\n${reportText(ctx)}`,
+        `Question analysis: ${describeQuestion(question)}.`,
         `The client asks: "${toLatin(question)}". Use your tools, then call ${answerToolName(key)} with 4–6 sentences for the main agent:`,
-        'the direct answer; the key numbers with a comparison (plan, previous month, other brokers or other stocks);',
+        'the FIRST sentence answers exactly what was asked (e.g. rent → the rent amount; entertainment → entertainment spending);',
+        'then the key numbers with a comparison (plan, previous month, other brokers or other stocks);',
+        'for "should I buy X" or "what should I buy": never recommend — show what Kasica can check (signal, price, cost, budget);',
+        'a stock that is not in Kasica data: say it is not in the data, never give a price; a thing to buy: compare its price with free capital (check_purchase);',
+        'a broker follow-up without an amount: use the amount from the previous answer or the latest report;',
         'what it means for the client. If the question refers to the conversation ("the other broker", "and last month"), answer that.',
         'Use only numbers from your tools. No investment advice.',
       ].join('\n'),
@@ -191,14 +201,287 @@ export function withDisclaimer(raw: string, cyrillic = false): string {
 
 const q = (v: MockView) => /The client asks: "([\s\S]*?)"\. Use your tools/.exec(v.userMessage)?.[1] ?? '';
 const recent = (v: MockView) => /Recent conversation:\n([\s\S]*?)\nLatest report:/.exec(v.userMessage)?.[1] ?? '';
+const reportBlock = (v: MockView) => /Latest report:\n([\s\S]*?)\nQuestion analysis:/.exec(v.userMessage)?.[1] ?? '';
 const n = (x: number, lang: Lang) => fmt(x, lang);
+const sign = (x: number) => (x > 0 ? '+' : '');
 
-/** Trade amount for a broker question: from the question, else from the conversation, else 500 USD. */
-function brokerAmount(v: MockView): number {
-  const own = numbersInText(q(v)).find((x) => x >= 10);
+/** Trade amount for a broker question: the question, else the previous answers, else the latest report. */
+export function brokerAmountFrom(question: string, conversation: string, report: string): number | undefined {
+  const own = numbersInText(question).find((x) => x >= 10);
   if (own) return own;
-  const prev = [...recent(v).matchAll(/(?:od|of|for a|for)\s+([\d.,]+)\s*USD/gi)].map((m) => numbersInText(m[1]!)[0]).filter((x): x is number => (x ?? 0) >= 10);
-  return prev.at(-1) ?? 500;
+  const re = /(?:kupovin[ua] od|kupovina od|purchase of|for a|za)\s+([\d.,]+)\s*USD/gi;
+  const last = (text: string) =>
+    [...text.matchAll(re)].map((m) => numbersInText(m[1]!)[0]).filter((x): x is number => (x ?? 0) >= 10).at(-1);
+  return last(conversation) ?? last(report);
+}
+
+const ACC: Record<string, { sr: string; en: string }> = {
+  food: { sr: 'hranu i suplemente', en: 'food and supplements' },
+  gym: { sr: 'teretanu', en: 'the gym' },
+  comfort: { sr: 'komfor', en: 'comfort' },
+  entertainment: { sr: 'zabavu', en: 'entertainment' },
+  transport: { sr: 'prevoz', en: 'transport' },
+};
+
+function budgetAnswer(v: MockView, topic: BudgetTopic, lang: Lang): string {
+  const en = lang === 'en';
+  const f = v.results.get_projected_free_capital;
+  const cats: any[] = v.results.get_spend_vs_plan.categories;
+  const over = [...cats].sort((a, b) => b.deviationPct.value - a.deviationPct.value)[0];
+  const cmp = v.results.compare_with_previous_month.comparison;
+  const fixed: any[] = v.results.get_fixed_costs_status.fixedCosts;
+  const cut = v.results.estimate_cut_savings;
+  const label = (c: string) => CATEGORY_LABEL[c]?.[lang] ?? c;
+  const s: string[] = [];
+  const freeLine = en
+    ? `By the end of the month you should have about ${n(f.freeCapital.value, lang)} RSD of free capital (balance ${n(f.balance.value, lang)} RSD minus unpaid fixed costs, expected spending and a one-month reserve of ${n(f.buffer.value, lang)} RSD).`
+    : `Do kraja meseca trebalo bi da vam ostane oko ${n(f.freeCapital.value, lang)} RSD slobodnog kapitala (stanje ${n(f.balance.value, lang)} RSD umanjeno za neplaćene fiksne troškove, očekivanu potrošnju i rezervu od mesec dana od ${n(f.buffer.value, lang)} RSD).`;
+  const varLine = en
+    ? `Variable spending so far this month is ${n(cmp.currentVariableSpent.value, lang)} RSD, versus ${n(cmp.variableSpent.value, lang)} RSD in the same days of last month (${sign(cmp.changePct.value)}${n(cmp.changePct.value, lang)}%).`
+    : `Promenljiva potrošnja ovog meseca je ${n(cmp.currentVariableSpent.value, lang)} RSD, a u istim danima prošlog meseca bila je ${n(cmp.variableSpent.value, lang)} RSD (${sign(cmp.changePct.value)}${n(cmp.changePct.value, lang)}%).`;
+
+  if (topic.kind === 'purchase') {
+    const r = v.results.check_purchase;
+    if (!r) {
+      s.push(en ? 'Tell me the price and I will compare it with your free capital for this month.' : 'Recite mi cenu i uporediću je sa vašim slobodnim kapitalom za ovaj mesec.', freeLine);
+    } else if (r.fits) {
+      s.push(
+        en
+          ? `Yes, a purchase of ${n(r.price.value, lang)} RSD fits into your free capital of ${n(r.freeCapital.value, lang)} RSD at month end; ${n(r.remainingAfter.value, lang)} RSD would be left.`
+          : `Da, kupovina od ${n(r.price.value, lang)} RSD staje u slobodan kapital do kraja meseca od ${n(r.freeCapital.value, lang)} RSD; posle nje ostalo bi ${n(r.remainingAfter.value, lang)} RSD.`,
+        en
+          ? `It would use ${n(r.pctOfFree.value, lang)}% of the free capital; the one-month reserve of ${n(r.buffer.value, lang)} RSD stays untouched.`
+          : `To je ${n(r.pctOfFree.value, lang)}% slobodnog kapitala; rezerva od mesec dana (${n(r.buffer.value, lang)} RSD) ostaje netaknuta.`,
+      );
+    } else {
+      s.push(
+        en
+          ? `Not without touching the reserve: ${n(r.price.value, lang)} RSD is ${n(r.shortfall.value, lang)} RSD more than your free capital of ${n(r.freeCapital.value, lang)} RSD at month end.`
+          : `Ne bez diranja rezerve: ${n(r.price.value, lang)} RSD je ${n(r.shortfall.value, lang)} RSD više od slobodnog kapitala do kraja meseca (${n(r.freeCapital.value, lang)} RSD).`,
+        en
+          ? `The free capital already keeps a one-month reserve of ${n(r.buffer.value, lang)} RSD aside.`
+          : `Slobodan kapital već čuva rezervu od mesec dana (${n(r.buffer.value, lang)} RSD).`,
+      );
+    }
+    if (r)
+      s.push(
+        en
+          ? 'Money spent on it is not available for investing this month (Kasica plans at most 50% of free capital for that). The decision is yours; Kasica only compares the numbers.'
+          : 'Novac potrošen na kupovinu ovog meseca nije dostupan za ulaganje (Kasica za to planira najviše 50% slobodnog kapitala). Odluka je vaša; Kasica samo poredi brojeve.',
+      );
+    return s.join(' ');
+  }
+  if (topic.kind === 'fixed') {
+    const item = fixed.find((x) => x.id === topic.id);
+    if (item) {
+      s.push(
+        en
+          ? `${item.name} is ${n(item.amount.value, lang)} RSD a month, and this month it is ${item.paid.value ? 'already paid' : 'not paid yet'}.`
+          : `${item.name}: ${n(item.amount.value, lang)} RSD mesečno, a ovog meseca je ${item.paid.value ? 'već plaćeno' : 'još neplaćeno'}.`,
+        en
+          ? `It is one of your ${n(fixed.length, lang)} fixed monthly costs; fixed costs are planned, so the room for saving is in variable spending, where ${label(over.category)} is furthest over plan (${sign(over.deviationPct.value)}${n(over.deviationPct.value, lang)}%).`
+          : `To je jedan od ${n(fixed.length, lang)} fiksnih mesečnih troškova; oni su planirani, pa je prostor za uštedu u promenljivoj potrošnji, gde je najviše iznad plana ${label(over.category)} (${sign(over.deviationPct.value)}${n(over.deviationPct.value, lang)}%).`,
+        freeLine,
+      );
+      return s.join(' ');
+    }
+  }
+  if (topic.kind === 'category') {
+    const c = cats.find((x) => x.category === topic.category)!;
+    const acc = ACC[topic.category]![lang];
+    s.push(
+      en
+        ? `This month you have spent ${n(c.spent.value, lang)} RSD on ${acc}, against a plan of ${n(c.plan.value, lang)} RSD (${sign(c.deviationPct.value)}${n(c.deviationPct.value, lang)}%).`
+        : `Na ${acc} ste ovog meseca potrošili ${n(c.spent.value, lang)} RSD, a plan je ${n(c.plan.value, lang)} RSD (${sign(c.deviationPct.value)}${n(c.deviationPct.value, lang)}%).`,
+      en
+        ? `Spending evenly through the month, by today it would have been about ${n(c.proRataPlan.value, lang)} RSD.`
+        : `Da trošite ravnomerno kroz mesec, do danas bi to bilo oko ${n(c.proRataPlan.value, lang)} RSD.`,
+      varLine,
+    );
+    if (c.deviationPct.value > 0 && cut?.savings)
+      s.push(
+        en
+          ? `Halving it for the remaining ${n(cut.daysLeft.value, lang)} days would keep about ${n(cut.savings.value, lang)} RSD.`
+          : `Ako je prepolovite u preostalih ${n(cut.daysLeft.value, lang)} dana, sačuvaćete oko ${n(cut.savings.value, lang)} RSD.`,
+      );
+    else s.push(en ? 'This category is within plan.' : 'Ova kategorija je u planu.');
+    return s.join(' ');
+  }
+  if (topic.kind === 'balance') {
+    s.push(
+      en ? `Your account balance is ${n(f.balance.value, lang)} RSD (as of ${f.balance.asOf}).` : `Na računu imate ${n(f.balance.value, lang)} RSD (stanje na dan ${f.balance.asOf}).`,
+      en
+        ? `Unpaid fixed costs this month are ${n(f.unpaidFixed.value, lang)} RSD and the spending expected until month end is ${n(f.remainingVariable.value, lang)} RSD.`
+        : `Neplaćeni fiksni troškovi ovog meseca su ${n(f.unpaidFixed.value, lang)} RSD, a očekivana potrošnja do kraja meseca ${n(f.remainingVariable.value, lang)} RSD.`,
+      freeLine,
+    );
+    return s.join(' ');
+  }
+  s.push(
+    en
+      ? `By the end of the month you should have about ${n(f.freeCapital.value, lang)} RSD of free capital.`
+      : `Do kraja meseca trebalo bi da vam ostane oko ${n(f.freeCapital.value, lang)} RSD slobodnog kapitala.`,
+    en
+      ? `That is your balance of ${n(f.balance.value, lang)} RSD minus unpaid fixed costs (${n(f.unpaidFixed.value, lang)} RSD), the spending expected until month end (${n(f.remainingVariable.value, lang)} RSD) and a one-month reserve (${n(f.buffer.value, lang)} RSD).`
+      : `To je stanje od ${n(f.balance.value, lang)} RSD umanjeno za neplaćene fiksne troškove (${n(f.unpaidFixed.value, lang)} RSD), očekivanu potrošnju do kraja meseca (${n(f.remainingVariable.value, lang)} RSD) i rezervu od mesec dana (${n(f.buffer.value, lang)} RSD).`,
+    en
+      ? `The category furthest over plan is ${label(over.category)}: ${n(over.spent.value, lang)} RSD spent against a plan of ${n(over.plan.value, lang)} RSD (${sign(over.deviationPct.value)}${n(over.deviationPct.value, lang)}%).`
+      : `Najviše iznad plana je ${label(over.category)}: potrošeno ${n(over.spent.value, lang)} RSD, a plan je ${n(over.plan.value, lang)} RSD (${sign(over.deviationPct.value)}${n(over.deviationPct.value, lang)}%).`,
+    varLine,
+  );
+  if (cut?.savings)
+    s.push(
+      en
+        ? `Cutting ${label(over.category)} by half for the remaining ${n(cut.daysLeft.value, lang)} days would keep about ${n(cut.savings.value, lang)} RSD more.`
+        : `Ako kategoriju ${label(over.category)} prepolovite u preostalih ${n(cut.daysLeft.value, lang)} dana, sačuvaćete oko ${n(cut.savings.value, lang)} RSD.`,
+    );
+  return s.join(' ');
+}
+
+function opportunitiesAnswer(v: MockView, lang: Lang): string {
+  const en = lang === 'en';
+  const question = q(v);
+  const rows: any[] = v.results.scan_market.rows;
+  const greens = rows.filter((r) => r.signal === 'green').sort((a, b) => b.change30dPct.value - a.change30dPct.value);
+  const vb = rows[0]?.validBars ?? 0;
+  const st = stockMentions(question);
+  const s: string[] = [];
+  const unknownLine = (names: string[]) =>
+    en
+      ? `${names.join(', ')} ${names.length > 1 ? 'are' : 'is'} not among the ${n(rows.length, lang)} stocks in Kasica's data, so I have no price or signal for ${names.length > 1 ? 'them' : 'it'}.`
+      : `${names.join(', ')} ${names.length > 1 ? 'nisu' : 'nije'} među ${n(rows.length, lang)} akcija u Kasica podacima, pa nemam ni cenu ni signal.`;
+  const rowLine = (r: any) =>
+    en
+      ? `${r.symbol} is ${r.signal === 'green' ? 'green (rising)' : 'red (falling)'} on the Kasica indicator; last close ${n(r.lastClose.value, lang)} USD, 30-day change ${sign(r.change30dPct.value)}${n(r.change30dPct.value, lang)}%, daily volatility ${n(r.volatility20dPct.value, lang)}% over 20 days.`
+      : `${r.symbol} je ${r.signal === 'green' ? 'zelena (raste)' : 'crvena (opada)'} na Kasica indikatoru; poslednja cena ${n(r.lastClose.value, lang)} USD, promena za 30 dana ${sign(r.change30dPct.value)}${n(r.change30dPct.value, lang)}%, dnevna volatilnost ${n(r.volatility20dPct.value, lang)}% (20 dana).`;
+  const brokerLine = reportBlock(v).split('\n').find((l) => /^Broker:/.test(l));
+
+  if (st.known.length) {
+    const sym = st.known[0]!;
+    const r = rows.find((x) => x.symbol === sym);
+    s.push(
+      en
+        ? `Kasica does not tell you whether to buy ${sym} — that would be investment advice; here is what the data shows.`
+        : `Kasica vam ne kaže da li da kupite ${sym} — to bi bio investicioni savet; evo šta pokazuju podaci.`,
+    );
+    if (r) s.push(rowLine(r));
+    for (const other of st.known.slice(1, 3)) {
+      const o = rows.find((x) => x.symbol === other);
+      if (o) s.push(rowLine(o));
+    }
+    if (st.unknown.length) s.push(unknownLine(st.unknown));
+    s.push(
+      en
+        ? `The indicator has ${n(vb, lang)} valid days out of 100 daily prices, so it is a short-term signal; Kasica can also check what a purchase would cost at a broker licensed in Serbia and whether it fits your budget.`
+        : `Indikator ima ${n(vb, lang)} važećih dana od 100 dnevnih cena, pa je to kratkoročan signal; Kasica može da proveri i koliko bi kupovina koštala kod brokera sa dozvolom u Srbiji i da li staje u budžet.`,
+    );
+  } else if (st.unknown.length) {
+    s.push(unknownLine(st.unknown));
+    s.push(en ? `Kasica follows: ${rows.map((r) => r.symbol).join(', ')}.` : `Kasica prati: ${rows.map((r) => r.symbol).join(', ')}.`);
+  } else if (wantsStockPick(question)) {
+    s.push(
+      en
+        ? 'Kasica does not pick stocks for you — that would be investment advice; it shows what it can check.'
+        : 'Kasica ne bira akcije umesto vas — to bi bio investicioni savet; pokazuje šta može da proveri.',
+      greens.length
+        ? en
+          ? `${n(greens.length, lang)} of ${n(rows.length, lang)} stocks are green on the Kasica indicator now: ${greens.map((r) => r.symbol).join(', ')}.`
+          : `Na Kasica indikatoru sada je zeleno ${n(greens.length, lang)} od ${n(rows.length, lang)} akcija: ${greens.map((r) => r.symbol).join(', ')}.`
+        : en
+          ? `None of the ${n(rows.length, lang)} stocks is green on the Kasica indicator now.`
+          : `Nijedna od ${n(rows.length, lang)} akcija sada nije zelena na Kasica indikatoru.`,
+      en
+        ? 'For every proposal the agents check whether it fits your budget and whether the cost at a broker licensed in Serbia is at most 3%.'
+        : 'Za svaki predlog agenti proveravaju da li staje u budžet i da li je trošak kod brokera sa dozvolom u Srbiji najviše 3%.',
+    );
+    if (brokerLine) s.push(en ? `In the latest report: ${brokerLine.replace(/^Broker:\s*/, '')}` : `U poslednjem izveštaju: ${brokerLine.replace(/^Broker:\s*/, '')}`);
+  } else {
+    s.push(
+      greens.length
+        ? en
+          ? `${n(greens.length, lang)} of ${n(rows.length, lang)} stocks show green on the Kasica indicator: ${greens.map((r) => r.symbol).join(', ')}.`
+          : `Na Kasica indikatoru zeleno pokazuje ${n(greens.length, lang)} od ${n(rows.length, lang)} akcija: ${greens.map((r) => r.symbol).join(', ')}.`
+        : en
+          ? `None of the ${n(rows.length, lang)} stocks shows green on the Kasica indicator right now.`
+          : `Trenutno nijedna od ${n(rows.length, lang)} akcija nije zelena na Kasica indikatoru.`,
+    );
+    if (greens[0]) s.push(rowLine(greens[0]));
+    s.push(
+      en
+        ? `Green only means the indicator line is rising; with 100 daily prices it has ${n(vb, lang)} valid days, so it is a short-term signal.`
+        : `Zeleno znači samo da linija indikatora raste; sa 100 dnevnih cena ima ${n(vb, lang)} važećih dana, pa je to kratkoročan signal.`,
+    );
+  }
+  s.push(DATA_NOT_ADVICE[lang]);
+  return s.join(' ');
+}
+
+function brokersAnswer(v: MockView, lang: Lang, amount: number | undefined): string {
+  const en = lang === 'en';
+  const brokers: any[] = v.results.list_brokers.brokers;
+  const question = q(v);
+  const ilirika = brokers.find((b) => b.feeStatus === 'max_only');
+  const kapital = brokers.find((b) => b.feeStatus === 'not_offered');
+  const others = (): string[] => {
+    const out: string[] = [];
+    if (ilirika?.maxCommission)
+      out.push(
+        en
+          ? `${ilirika.name} publishes only maximum fees (up to ${n(ilirika.maxCommission.percent.value, lang)}%), so its cost is not computed.`
+          : `${ilirika.name} objavljuje samo maksimalne naknade (do ${n(ilirika.maxCommission.percent.value, lang)}%), pa se njen trošak ne računa.`,
+      );
+    if (kapital) out.push(en ? `${kapital.name} does not offer share buying.` : `${kapital.name} ne nudi kupovinu akcija.`);
+    return out;
+  };
+  if (amount === undefined || !v.results.trade_cost) {
+    const licensed = brokers.filter((b) => b.licensedInSerbia.value && b.feeStatus === 'published');
+    const rules = licensed.map((b) =>
+      en
+        ? `${b.name}: ${n(b.commissionPercent.value, lang)}% commission, minimum ${n(b.commissionMinimum.value, lang)} ${b.commissionMinimum.currency}`
+        : `${b.name}: provizija ${n(b.commissionPercent.value, lang)}%, najmanje ${n(b.commissionMinimum.value, lang)} ${b.commissionMinimum.currency}`,
+    );
+    return [
+      en ? 'Tell me the amount (e.g. "for 300 USD") and I will compute the cost at each broker.' : 'Recite iznos (npr. „za 300 USD”) i izračunaću trošak kod svakog brokera.',
+      en ? `Brokers licensed in Serbia with a published tariff: ${rules.join('; ')}.` : `Brokeri sa dozvolom u Srbiji i objavljenom tarifom: ${rules.join('; ')}.`,
+      ...others(),
+    ].join(' ');
+  }
+  const costs: any[] = [...v.results.trade_cost.costs].sort((a, b) => a.cost.cost.value - b.cost.cost.value);
+  const licensed = costs.find((c) => c.licensedInSerbia);
+  const unlicensed = costs.find((c) => !c.licensedInSerbia);
+  const partial = (c: any) => (c.cost.fxFeeNotPublished ? (en ? ', commission only — FX conversion not published' : ', samo provizija — konverzija nije objavljena') : '');
+  const cost = (c: any) => `${n(c.cost.cost.value, lang)} USD (${n(c.cost.costPct.value, lang)}%${partial(c)})`;
+  const licLine = licensed
+    ? en
+      ? `For a ${n(amount, lang)} USD purchase the cheapest broker licensed in Serbia is ${licensed.brokerName}: ${cost(licensed)}.`
+      : `Za kupovinu od ${n(amount, lang)} USD najjeftiniji broker sa dozvolom u Srbiji je ${licensed.brokerName}: ${cost(licensed)}.`
+    : en
+      ? 'No broker licensed in Serbia publishes a tariff for buying shares.'
+      : 'Nijedan broker sa dozvolom u Srbiji ne objavljuje tarifu za kupovinu akcija.';
+  const xtbLine = unlicensed
+    ? en
+      ? `${unlicensed.brokerName} would cost ${cost(unlicensed)}, but it is not licensed in Serbia, so Kasica shows it for comparison only.`
+      : `${unlicensed.brokerName} bi koštao ${cost(unlicensed)}, ali nema dozvolu u Srbiji, pa ga Kasica prikazuje samo za poređenje.`
+    : '';
+  const meaning =
+    licensed && licensed.cost.costPct.value > 3
+      ? en
+        ? 'At this amount the minimum commission makes the purchase cost more than 3%, which is above Kasica’s limit.'
+        : 'Na ovom iznosu minimalna provizija diže trošak iznad 3%, što je preko granice koju Kasica koristi.'
+      : en
+        ? 'At this amount the cost at the licensed broker is within Kasica’s 3% limit.'
+        : 'Na ovom iznosu trošak kod licenciranog brokera je u granici od 3% koju Kasica koristi.';
+  // "A kod drugog brokera?" → start with the other brokers for the same amount.
+  const asksOther = / (drug|ostal|other)/.test(` ${normalize(question)}`);
+  const first = asksOther
+    ? [
+        en ? `At the other brokers, for the same ${n(amount, lang)} USD purchase:` : `Kod drugih brokera, za istu kupovinu od ${n(amount, lang)} USD:`,
+        xtbLine,
+        ...others(),
+        licLine,
+      ]
+    : [licLine, xtbLine, ...others()];
+  return [...first, meaning].filter(Boolean).join(' ');
 }
 
 export const chatMockPolicies: Record<string, MockPolicy> = {
@@ -206,115 +489,27 @@ export const chatMockPolicies: Record<string, MockPolicy> = {
     { call: 'get_projected_free_capital' },
     { call: 'get_spend_vs_plan' },
     { call: 'compare_with_previous_month' },
+    { call: 'get_fixed_costs_status' },
     (v) => {
-      const over = [...v.results.get_spend_vs_plan.categories].sort((a: any, b: any) => b.deviationPct.value - a.deviationPct.value)[0];
-      return { call: 'estimate_cut_savings', args: { category: over.category, cutPct: 50 } };
+      const topic = budgetTopic(q(v));
+      if (topic.kind === 'purchase' && topic.amount) return { call: 'check_purchase', args: { price: topic.amount, currency: topic.currency } };
+      const cats: any[] = v.results.get_spend_vs_plan.categories;
+      const cat = topic.kind === 'category' ? topic.category : [...cats].sort((a, b) => b.deviationPct.value - a.deviationPct.value)[0].category;
+      return { call: 'estimate_cut_savings', args: { category: cat, cutPct: 50 } };
     },
-    (v) => {
-      const lang = langOf(v.userMessage);
-      const f = v.results.get_projected_free_capital;
-      const over = [...v.results.get_spend_vs_plan.categories].sort((a: any, b: any) => b.deviationPct.value - a.deviationPct.value)[0];
-      const name = CATEGORY_LABEL[over.category]?.[lang] ?? over.category;
-      const cmp = v.results.compare_with_previous_month.comparison;
-      const cut = v.results.estimate_cut_savings;
-      const up = cmp.changePct.value >= 0;
-      const text =
-        lang === 'en'
-          ? [
-              `By the end of the month you should have about ${n(f.freeCapital.value, lang)} RSD of free capital.`,
-              `That is your balance of ${n(f.balance.value, lang)} RSD minus unpaid fixed costs (${n(f.unpaidFixed.value, lang)} RSD), the spending expected until month end (${n(f.remainingVariable.value, lang)} RSD) and a one-month reserve (${n(f.buffer.value, lang)} RSD).`,
-              `The category furthest over plan is ${name}: ${n(over.spent.value, lang)} RSD spent against a plan of ${n(over.plan.value, lang)} RSD (${over.deviationPct.value > 0 ? '+' : ''}${n(over.deviationPct.value, lang)}%).`,
-              `Variable spending so far this month is ${n(cmp.currentVariableSpent.value, lang)} RSD, versus ${n(cmp.variableSpent.value, lang)} RSD in the same days of last month (${up ? '+' : ''}${n(cmp.changePct.value, lang)}%).`,
-              `Cutting ${name} by half for the remaining ${n(cut.daysLeft.value, lang)} days would keep about ${n(cut.savings.value, lang)} RSD more.`,
-            ].join(' ')
-          : [
-              `Do kraja meseca trebalo bi da vam ostane oko ${n(f.freeCapital.value, lang)} RSD slobodnog kapitala.`,
-              `To je stanje od ${n(f.balance.value, lang)} RSD umanjeno za neplaćene fiksne troškove (${n(f.unpaidFixed.value, lang)} RSD), očekivanu potrošnju do kraja meseca (${n(f.remainingVariable.value, lang)} RSD) i rezervu od mesec dana (${n(f.buffer.value, lang)} RSD).`,
-              `Najviše iznad plana je ${name}: potrošeno ${n(over.spent.value, lang)} RSD, a plan je ${n(over.plan.value, lang)} RSD (${over.deviationPct.value > 0 ? '+' : ''}${n(over.deviationPct.value, lang)}%).`,
-              `Promenljiva potrošnja ovog meseca je ${n(cmp.currentVariableSpent.value, lang)} RSD, a u istim danima prošlog meseca bila je ${n(cmp.variableSpent.value, lang)} RSD (${up ? '+' : ''}${n(cmp.changePct.value, lang)}%).`,
-              `Ako kategoriju ${name} prepolovite u preostalih ${n(cut.daysLeft.value, lang)} dana, sačuvaćete oko ${n(cut.savings.value, lang)} RSD.`,
-            ].join(' ');
-      return { call: answerToolName('budget'), args: { text } };
-    },
+    (v) => ({ call: answerToolName('budget'), args: { text: budgetAnswer(v, budgetTopic(q(v)), langOf(v.userMessage)) } }),
   ]),
   [answerToolName('opportunities')]: sequence([
     { call: 'scan_market' },
-    (v) => {
-      const lang = langOf(v.userMessage);
-      const rows: any[] = v.results.scan_market.rows;
-      const greens = rows.filter((r) => r.signal === 'green').sort((a, b) => b.change30dPct.value - a.change30dPct.value);
-      const top = greens[0];
-      const calm = [...greens].sort((a, b) => a.volatility20dPct.value - b.volatility20dPct.value)[0];
-      const vb = rows[0]?.validBars ?? 0;
-      const sign = (x: number) => (x > 0 ? '+' : '');
-      const text =
-        lang === 'en'
-          ? [
-              greens.length
-                ? `${greens.length} of ${rows.length} stocks show green on the Kasica indicator: ${greens.map((r) => r.symbol).join(', ')}.`
-                : `None of the ${rows.length} stocks shows green on the Kasica indicator right now.`,
-              top ? `Among them ${top.symbol} rose the most in 30 days (${sign(top.change30dPct.value)}${n(top.change30dPct.value, lang)}%, last close ${n(top.lastClose.value, lang)} USD).` : '',
-              calm && calm !== top ? `The calmest green one is ${calm.symbol}, with a daily volatility of ${n(calm.volatility20dPct.value, lang)}% over 20 days.` : '',
-              `Green only means the indicator line is rising; with 100 daily prices it has ${n(vb, lang)} valid days, so it is a short-term signal.`,
-              DATA_NOT_ADVICE.en,
-            ].filter(Boolean).join(' ')
-          : [
-              greens.length
-                ? `Na Kasica indikatoru zeleno pokazuje ${greens.length} od ${rows.length} akcija: ${greens.map((r) => r.symbol).join(', ')}.`
-                : `Trenutno nijedna od ${rows.length} akcija nije zelena na Kasica indikatoru.`,
-              top ? `Među njima je za 30 dana najviše porasla ${top.symbol} (${sign(top.change30dPct.value)}${n(top.change30dPct.value, lang)}%, poslednja cena ${n(top.lastClose.value, lang)} USD).` : '',
-              calm && calm !== top ? `Najmirnija zelena je ${calm.symbol}, sa dnevnom volatilnošću od ${n(calm.volatility20dPct.value, lang)}% u poslednjih 20 dana.` : '',
-              `Zeleno znači samo da linija indikatora raste; sa 100 dnevnih cena ima ${n(vb, lang)} važećih dana, pa je to kratkoročan signal.`,
-              DATA_NOT_ADVICE.sr,
-            ].filter(Boolean).join(' ');
-      return { call: answerToolName('opportunities'), args: { text } };
-    },
+    (v) => ({ call: answerToolName('opportunities'), args: { text: opportunitiesAnswer(v, langOf(v.userMessage)) } }),
   ]),
   [answerToolName('brokers')]: sequence([
     { call: 'list_brokers' },
-    (v) => ({ call: 'trade_cost', args: { amount: brokerAmount(v), currency: 'USD' } }),
     (v) => {
-      const lang = langOf(v.userMessage);
-      const en = lang === 'en';
-      const brokers: any[] = v.results.list_brokers.brokers;
-      const costs = [...v.results.trade_cost.costs].sort((a: any, b: any) => a.cost.cost.value - b.cost.cost.value);
-      const best = costs[0];
-      const licensed = costs.find((c: any) => c.licensedInSerbia);
-      const amt = best?.cost.tradeAmount.value ?? brokerAmount(v);
-      const partial = (c: any) => (c.cost.fxFeeNotPublished ? (en ? ', commission only — FX conversion not published' : ', samo provizija — konverzija nije objavljena') : '');
-      const ilirika = brokers.find((b) => b.feeStatus === 'max_only');
-      const kapital = brokers.find((b) => b.feeStatus === 'not_offered');
-      const parts: string[] = [];
-      if (best) {
-        parts.push(
-          en
-            ? `For a ${n(amt, lang)} USD purchase the cheapest is ${best.brokerName}: ${n(best.cost.cost.value, lang)} USD (${n(best.cost.costPct.value, lang)}%${partial(best)}).`
-            : `Za kupovinu od ${n(amt, lang)} USD najjeftiniji je ${best.brokerName}: ${n(best.cost.cost.value, lang)} USD (${n(best.cost.costPct.value, lang)}%${partial(best)}).`,
-        );
-        if (!best.licensedInSerbia)
-          parts.push(en ? `${best.brokerName} is not licensed in Serbia and is not in the Serbian investor protection fund.` : `${best.brokerName} nema dozvolu u Srbiji i nije u srpskom Fondu za zaštitu investitora.`);
-      }
-      if (licensed && licensed !== best)
-        parts.push(
-          en
-            ? `The cheapest licensed broker with a published tariff is ${licensed.brokerName}: ${n(licensed.cost.cost.value, lang)} USD (${n(licensed.cost.costPct.value, lang)}%${partial(licensed)}).`
-            : `Najjeftiniji licencirani broker sa objavljenom tarifom je ${licensed.brokerName}: ${n(licensed.cost.cost.value, lang)} USD (${n(licensed.cost.costPct.value, lang)}%${partial(licensed)}).`,
-        );
-      if (ilirika?.maxCommission)
-        parts.push(
-          en
-            ? `${ilirika.name} publishes only maximum fees (up to ${n(ilirika.maxCommission.percent.value, lang)}%), so I do not compute its cost.`
-            : `${ilirika.name} objavljuje samo maksimalne naknade (do ${n(ilirika.maxCommission.percent.value, lang)}%), pa njen trošak ne računam.`,
-        );
-      if (kapital) parts.push(en ? `${kapital.name} does not offer share buying.` : `${kapital.name} ne nudi kupovinu akcija.`);
-      if (licensed && best && licensed !== best)
-        parts.push(
-          en
-            ? 'For you this means: the lower cost comes without Serbian supervision, while at a licensed broker the minimum commission makes small purchases relatively expensive.'
-            : 'Za vas to znači: niži trošak dolazi bez srpskog nadzora, a kod licenciranog brokera minimalna provizija čini male kupovine relativno skupim.',
-        );
-      return { call: answerToolName('brokers'), args: { text: parts.join(' ') } };
+      const amount = brokerAmountFrom(q(v), recent(v), reportBlock(v));
+      return amount ? { call: 'trade_cost', args: { amount, currency: 'USD' } } : { call: answerToolName('brokers'), args: { text: brokersAnswer(v, langOf(v.userMessage), undefined) } };
     },
+    (v) => ({ call: answerToolName('brokers'), args: { text: brokersAnswer(v, langOf(v.userMessage), brokerAmountFrom(q(v), recent(v), reportBlock(v))) } }),
   ]),
   [answerToolName('portfolio')]: sequence([
     { call: 'get_portfolio_pl' },
@@ -326,20 +521,19 @@ export const chatMockPolicies: Record<string, MockPolicy> = {
       const best = sorted[0];
       const worst = sorted.at(-1);
       const up = r.totalPl.value >= 0;
-      const sign = (x: number) => (x > 0 ? '+' : '');
       const asOf = best?.lastClose.asOf ?? '';
       const text =
         lang === 'en'
           ? [
-              `Your portfolio is worth ${n(r.totalValue.value, lang)} ${cur}; you invested ${n(r.totalCost.value, lang)} ${cur}.`,
-              `That is ${up ? 'a gain' : 'a loss'} of ${n(Math.abs(r.totalPl.value), lang)} ${cur} (${sign(r.totalPlPct.value)}${n(r.totalPlPct.value, lang)}%).`,
+              `Your portfolio is ${up ? 'up' : 'down'} ${n(Math.abs(r.totalPl.value), lang)} ${cur} (${sign(r.totalPlPct.value)}${n(r.totalPlPct.value, lang)}%).`,
+              `It is worth ${n(r.totalValue.value, lang)} ${cur}; you invested ${n(r.totalCost.value, lang)} ${cur}.`,
               best ? `The strongest position is ${best.symbol} (${sign(best.plPct.value)}${n(best.plPct.value, lang)}%, ${n(best.pl.value, lang)} ${cur}).` : '',
               worst && worst !== best ? `The weakest is ${worst.symbol} (${sign(worst.plPct.value)}${n(worst.plPct.value, lang)}%, ${n(worst.pl.value, lang)} ${cur}).` : '',
               `Prices are the last closes from the market snapshot (${asOf}); the result changes with every new price and is not realised until you sell.`,
             ].filter(Boolean).join(' ')
           : [
-              `Vaš portfolio vredi ${n(r.totalValue.value, lang)} ${cur}, a uloženo je ${n(r.totalCost.value, lang)} ${cur}.`,
-              `To je ${up ? 'dobit' : 'gubitak'} od ${n(Math.abs(r.totalPl.value), lang)} ${cur} (${sign(r.totalPlPct.value)}${n(r.totalPlPct.value, lang)}%).`,
+              `Sa portfolijom ste u ${up ? 'plusu' : 'minusu'} ${n(Math.abs(r.totalPl.value), lang)} ${cur} (${sign(r.totalPlPct.value)}${n(r.totalPlPct.value, lang)}%).`,
+              `Portfolio vredi ${n(r.totalValue.value, lang)} ${cur}, a uloženo je ${n(r.totalCost.value, lang)} ${cur}.`,
               best ? `Najbolje stoji ${best.symbol} (${sign(best.plPct.value)}${n(best.plPct.value, lang)}%, ${n(best.pl.value, lang)} ${cur}).` : '',
               worst && worst !== best ? `Najslabije stoji ${worst.symbol} (${sign(worst.plPct.value)}${n(worst.plPct.value, lang)}%, ${n(worst.pl.value, lang)} ${cur}).` : '',
               `Cene su poslednja zatvaranja iz tržišnog snimka (${asOf}); rezultat se menja sa svakom novom cenom i nije ostvaren dok ne prodate.`,

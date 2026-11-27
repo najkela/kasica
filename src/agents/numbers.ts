@@ -84,7 +84,7 @@ export type TextCheck = { text: string; removed: { sentence: string; numbers: st
 
 export function splitSentences(text: string): string[] {
   return text
-    .split(/(?<=[.!?])\s+(?=[\p{Lu}\d"„(⚠])/u)
+    .split(/(?<=[.!?])(?<!\ba\.d\.)\s+(?=[\p{Lu}\d"„(⚠])/u)
     .map((s) => s.trim())
     .filter(Boolean);
 }

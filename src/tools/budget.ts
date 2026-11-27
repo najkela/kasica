@@ -48,6 +48,7 @@ export function fixedCostsStatus(input: BudgetInput): BudgetResult['fixedCosts']
   return input.avatar.fixedCosts.map((f) => {
     const tx = input.statement.transactions.find((t) => t.fixedId === f.id && t.date.startsWith(month) && t.date <= today);
     return {
+      id: f.id,
       name: f.name,
       amount: f.amount,
       paid: derived(Boolean(tx), tx ? `paid on ${tx.date} (statement)` : `not in statement by ${today} (due day ${f.dueDay.value})`, [STATEMENT_SRC(input.statement)]),
@@ -125,6 +126,26 @@ export function estimateCutSavings(input: BudgetInput, category: string, cutPct:
   const runRate = derived(round(cat.spent.value / day), `${category} spent ÷ ${day} days`, [cat.spent]);
   const savings = derived(round(runRate.value * left.value * (pct / 100)), `daily run-rate × ${left.value} days left × ${pct}%`, [runRate, left]);
   return { category, cutPct: pct, dailyRunRate: runRate, daysLeft: left, savings };
+}
+
+/**
+ * Tool: can the client afford a purchase (a thing, not a stock)? Compares the price with the projected free capital
+ * at month end (which already keeps a one-month reserve). Reports numbers only; the decision is the client's.
+ */
+export function checkPurchase(input: BudgetInput, price: Sourced<number>) {
+  const free = projectedFreeCapital(input);
+  const remaining = derived(round(free.freeCapital.value - price.value), 'projected free capital − purchase price', [free.freeCapital, price]);
+  const pctOfFree = derived(free.freeCapital.value > 0 ? round((price.value / free.freeCapital.value) * 100, 1) : 0, 'price ÷ free capital × 100', [price, free.freeCapital]);
+  return {
+    price,
+    freeCapital: free.freeCapital,
+    balance: free.balance,
+    buffer: free.buffer,
+    fits: remaining.value >= 0,
+    remainingAfter: remaining.value >= 0 ? remaining : undefined,
+    shortfall: remaining.value < 0 ? derived(-remaining.value, 'purchase price − projected free capital', [remaining]) : undefined,
+    pctOfFree,
+  };
 }
 
 /** Everything the submit tool stores (numbers by code; advice text by the model). */

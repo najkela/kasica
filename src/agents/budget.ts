@@ -4,10 +4,10 @@ import { markFinish, publish, type KasicaContext } from '../runtime/context.js';
 import { EV, type ReadyPayload } from '../runtime/events.js';
 import { sequence, type MockView } from '../runtime/mock-runner.js';
 import { handler, OnEvent } from '../runtime/specs.js';
-import { allocation } from '../tools/allocation.js';
+import { allocation, convert } from '../tools/allocation.js';
 import {
-  accountBalance, compareWithPreviousMonth, computeBudget, daysLeft, estimateCutSavings, fixedCostsStatus,
-  projectedFreeCapital, spendVsPlan, type BudgetInput,
+  accountBalance, checkPurchase, compareWithPreviousMonth, computeBudget, daysLeft, estimateCutSavings, fixedCostsStatus,
+  projectedFreeCapital, spendVsPlan, todayOf, type BudgetInput,
 } from '../tools/budget.js';
 import type { CategoryStatus } from '../types.js';
 import { collectNumbers } from './numbers.js';
@@ -46,6 +46,17 @@ export function createBudgetAgent(ctx: KasicaContext): Agent {
         codeTool('compare_with_previous_month', 'Variable spending this month vs the same days of the previous month.', {}, [], () => ({
           comparison: compareWithPreviousMonth(input),
         })),
+        codeTool(
+          'check_purchase',
+          'Can the client afford a purchase of a thing (not a stock)? Compares the price with projected free capital at month end.',
+          { price: { type: 'number', exclusiveMinimum: 0 }, currency: { type: 'string', enum: ['RSD', 'EUR', 'USD'] } },
+          ['price'],
+          ({ price, currency }) => {
+            const cur = (currency ?? 'RSD') as 'RSD' | 'EUR' | 'USD';
+            const p = { value: Number(price), source: 'client question', asOf: todayOf(input) };
+            return checkPurchase(input, convert(p, cur, 'RSD', ctx.state.fx));
+          },
+        ),
         codeTool(
           'estimate_cut_savings',
           'How much RSD cutting one category by cutPct % for the rest of the month would save.',

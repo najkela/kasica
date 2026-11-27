@@ -147,8 +147,8 @@ describe('agent 5: chat (question.asked → specialists react by domain)', () =>
     await k.ask('Koji broker je najjeftiniji za 300 USD?');
     const a = await k.ask('A koliko kod drugog?');
     expect(k.state.chat[1]!.claims).toEqual(['brokers']); // follow-up with no domain word → previous specialist takes it
-    expect(a).toMatch(/^Za kupovinu od 300 USD najjeftiniji je XTB/);
-    expect(a).toMatch(/Najjeftiniji licencirani broker sa objavljenom tarifom je Raiffeisen banka a\.d\. Beograd/);
+    expect(a).toMatch(/^Kod drugih brokera, za istu kupovinu od 300 USD: XTB bi koštao 1,5 USD/);
+    expect(a).toMatch(/Za kupovinu od 300 USD najjeftiniji broker sa dozvolom u Srbiji je Raiffeisen banka a\.d\. Beograd/);
     expect(k.state.chat[1]!.removed).toEqual([]);
     // An unrelated question right after is not treated as a follow-up.
     const w = await k.ask('Kakvo je vreme sutra?');
@@ -160,8 +160,8 @@ describe('agent 5: chat (question.asked → specialists react by domain)', () =>
     const k = createKasica({ logDir: null, data });
     const a = await k.ask('Koji broker je najjeftiniji za 300 USD?');
     expect(k.state.chat[0]!.claims).toEqual(['brokers']);
-    expect(a).toMatch(/Za kupovinu od 300 USD najjeftiniji je XTB: 1,5 USD \(0,5%\)/);
-    expect(a).toMatch(/XTB nema dozvolu u Srbiji/);
+    expect(a).toMatch(/^Za kupovinu od 300 USD najjeftiniji broker sa dozvolom u Srbiji je Raiffeisen banka a\.d\. Beograd/);
+    expect(a).toMatch(/XTB bi koštao 1,5 USD \(0,5%\), ali nema dozvolu u Srbiji/);
     await k.ask('Kakav je moj portfolio i koliko trošim na hranu?');
     expect([...k.state.chat[1]!.claims].sort()).toEqual(['budget', 'portfolio']);
   });
@@ -179,7 +179,7 @@ describe('agent 5: chat (question.asked → specialists react by domain)', () =>
     const k = createKasica({ logDir: null, data });
     const a = await k.ask('Који брокер је најјефтинији за 300 USD?');
     expect(k.state.chat[0]!.claims).toEqual(['brokers']);
-    expect(a).toMatch(/За куповину од 300 USD најјефтинији је XTB: 1,5 USD/);
+    expect(a).toMatch(/За куповину од 300 USD најјефтинији брокер са дозволом у Србији је Raiffeisen banka a\.d\. Beograd/);
     expect(a).toMatch(/Raiffeisen banka a\.d\. Beograd/);
     expect(a).toContain('Ово није финансијски савет.');
     expect(a).toContain(DISCLAIMER.en);

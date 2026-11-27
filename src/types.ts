@@ -34,7 +34,7 @@ export type BudgetResult = {
   month: string;
   balance: Sourced<number>;
   income: Sourced<number>;
-  fixedCosts: { name: string; amount: Sourced<number>; paid: Sourced<boolean> }[];
+  fixedCosts: { id?: string; name: string; amount: Sourced<number>; paid: Sourced<boolean> }[];
   categories: CategoryStatus[];
   daysLeft: Sourced<number>;
   projectedFreeCapital: Sourced<number>;
