@@ -161,5 +161,6 @@
     "shareTrading": "Kupovina akcija",
     "freeTurnover": "bez provizije do mesečnog prometa"
   },
-  "notPublished": "nije objavljeno"
+  "notPublished": "nije objavljeno",
+  "chatHint": "Enter šalje, Shift+Enter novi red. Možete pisati latinicom ili ćirilicom."
 }

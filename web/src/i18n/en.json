@@ -161,5 +161,6 @@
     "shareTrading": "Share buying",
     "freeTurnover": "free up to monthly turnover"
   },
-  "notPublished": "not published"
+  "notPublished": "not published",
+  "chatHint": "Enter sends, Shift+Enter adds a new line."
 }
