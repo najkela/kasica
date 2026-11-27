@@ -9,7 +9,10 @@ import type { ChatTurn } from '../state.js';
 import { RULE_NUMBERS } from '../tools/allocation.js';
 import { SPECIALISTS, type Lang, type SpecialistKey } from '../types.js';
 import { collectNumbers, numbersInText, splitSentences } from './numbers.js';
-import { budgetTopic, describeQuestion, normalize, purchaseOfThing, stockMentions, wantsStockPick, type BudgetTopic } from './intent.js';
+import {
+  budgetTopic, describeQuestion, normalize, purchaseOfThing, rejectionQuestion, stockCostQuestion, stockMentions, wantsStockPick, wantsTopSpending,
+  type BudgetTopic,
+} from './intent.js';
 import { toCyrillic, toLatin } from './script.js';
 import { freshContext } from './specialist.js';
 import { codeTool } from './tools.js';
@@ -29,6 +32,11 @@ export const DOMAIN_KEYWORDS: Record<SpecialistKey, string[]> = {
 };
 
 export function inDomain(key: SpecialistKey, question: string): boolean {
+  // Questions with one clear owner: why a candidate was rejected → agent 2, who ran the negotiation (the reasons come
+  // from agents 1 and 3 and are in the shared state); the cost of buying a stock → agent 3; where the money goes → agent 1.
+  if (rejectionQuestion(question)) return key === 'opportunities';
+  if (stockCostQuestion(question)) return key === 'brokers';
+  if (wantsTopSpending(question)) return key === 'budget';
   const q = ` ${normalize(question).replace(/[^\p{L}\p{N}/ ]/gu, ' ')} `;
   if (DOMAIN_KEYWORDS[key].some((k) => (k.length <= 3 ? q.includes(` ${k.trim()} `) : q.includes(k)))) return true;
   // Beyond keywords: a named stock (or a request for a stock pick) is agent 2's; buying a thing is agent 1's.
@@ -157,6 +165,9 @@ export function specialistChatHandler(
         'for "should I buy X" or "what should I buy": never recommend — show what Kasica can check (signal, price, cost, budget);',
         'a stock that is not in Kasica data: say it is not in the data, never give a price; a thing to buy: compare its price with free capital (check_purchase);',
         'a broker follow-up without an amount: use the amount from the previous answer or the latest report;',
+        '"why was X rejected": quote the real reasons per round from get_negotiation (who rejected, in which round, why) and the outcome;',
+        '"what does buying X cost": the first sentence is the cost at the licensed broker from stock_purchase_cost, then say which amount it is for;',
+        '"where does my money go": the first sentence names the largest items from get_top_spending with their amounts and shares;',
         'what it means for the client. If the question refers to the conversation ("the other broker", "and last month"), answer that.',
         'Use only numbers from your tools. No investment advice.',
       ].join('\n'),
@@ -240,15 +251,55 @@ function budgetAnswer(v: MockView, topic: BudgetTopic, lang: Lang): string {
     ? `Variable spending so far this month is ${n(cmp.currentVariableSpent.value, lang)} RSD, versus ${n(cmp.variableSpent.value, lang)} RSD in the same days of last month (${sign(cmp.changePct.value)}${n(cmp.changePct.value, lang)}%).`
     : `Promenljiva potrošnja ovog meseca je ${n(cmp.currentVariableSpent.value, lang)} RSD, a u istim danima prošlog meseca bila je ${n(cmp.variableSpent.value, lang)} RSD (${sign(cmp.changePct.value)}${n(cmp.changePct.value, lang)}%).`;
 
+  if (topic.kind === 'top') {
+    const t = v.results.get_top_spending;
+    const name = (i: any) => (i.kind === 'variable' ? label(i.id) : i.name);
+    const item = (i: any) => `${name(i)} ${n(i.amount.value, lang)} RSD (${n(i.sharePct.value, lang)}%)`;
+    const top3 = t.items.slice(0, 3);
+    const vars = t.items.filter((i: any) => i.kind === 'variable');
+    const bigVar = vars[0];
+    s.push(
+      en
+        ? `This month so far (to ${t.asOf}) most of your money went to: ${top3.map(item).join(', ')}.`
+        : `Ovog meseca (do ${t.asOf}) najviše novca vam je otišlo na: ${top3.map(item).join(', ')}.`,
+      en
+        ? `In total ${n(t.total.value, lang)} RSD went out: fixed costs already paid plus variable spending.`
+        : `Ukupno je otišlo ${n(t.total.value, lang)} RSD: već plaćeni fiksni troškovi i promenljiva potrošnja.`,
+    );
+    if (bigVar)
+      s.push(
+        en
+          ? `The largest variable category is ${label(bigVar.id)}: ${n(bigVar.amount.value, lang)} RSD against a monthly plan of ${n(bigVar.plan.value, lang)} RSD; furthest over plan is ${label(over.category)} (${sign(over.deviationPct.value)}${n(over.deviationPct.value, lang)}%).`
+          : `Najveća promenljiva kategorija je ${label(bigVar.id)}: ${n(bigVar.amount.value, lang)} RSD, a mesečni plan je ${n(bigVar.plan.value, lang)} RSD; najviše iznad plana je ${label(over.category)} (${sign(over.deviationPct.value)}${n(over.deviationPct.value, lang)}%).`,
+      );
+    if (t.unpaidFixed.length)
+      s.push(
+        en
+          ? `Not paid yet this month: ${t.unpaidFixed.map((f: any) => `${f.name} ${n(f.amount.value, lang)} RSD`).join(', ')}.`
+          : `Još neplaćeno ovog meseca: ${t.unpaidFixed.map((f: any) => `${f.name} ${n(f.amount.value, lang)} RSD`).join(', ')}.`,
+      );
+    s.push(en ? 'Fixed costs are planned, so the room to save is in variable spending.' : 'Fiksni troškovi su planirani, pa je prostor za uštedu u promenljivoj potrošnji.');
+    return s.join(' ');
+  }
   if (topic.kind === 'purchase') {
     const r = v.results.check_purchase;
+    // "600 EUR (≈ 70.312 RSD by the NBS middle rate)" when the client named another currency.
+    const asked = (x: any) =>
+      x.asked && x.asked.currency !== 'RSD'
+        ? en
+          ? `${n(x.asked.amount.value, lang)} ${x.asked.currency} (${n(x.price.value, lang)} RSD at the NBS middle rate of ${n(x.asked.rate.value, lang)})`
+          : `${n(x.asked.amount.value, lang)} ${x.asked.currency} (${n(x.price.value, lang)} RSD po srednjem kursu NBS od ${n(x.asked.rate.value, lang)})`
+        : en
+          ? `a purchase of ${n(x.price.value, lang)} RSD`
+          : `kupovina od ${n(x.price.value, lang)} RSD`;
+    const after = (x: any) => (x.asked && x.asked.currency !== 'RSD' ? 'posle toga' : 'posle nje');
     if (!r) {
       s.push(en ? 'Tell me the price and I will compare it with your free capital for this month.' : 'Recite mi cenu i uporediću je sa vašim slobodnim kapitalom za ovaj mesec.', freeLine);
     } else if (r.fits) {
       s.push(
         en
-          ? `Yes, a purchase of ${n(r.price.value, lang)} RSD fits into your free capital of ${n(r.freeCapital.value, lang)} RSD at month end; ${n(r.remainingAfter.value, lang)} RSD would be left.`
-          : `Da, kupovina od ${n(r.price.value, lang)} RSD staje u slobodan kapital do kraja meseca od ${n(r.freeCapital.value, lang)} RSD; posle nje ostalo bi ${n(r.remainingAfter.value, lang)} RSD.`,
+          ? `Yes, ${asked(r)} fits into your free capital of ${n(r.freeCapital.value, lang)} RSD at month end; ${n(r.remainingAfter.value, lang)} RSD would be left.`
+          : `Da, ${asked(r)} staje u slobodan kapital do kraja meseca od ${n(r.freeCapital.value, lang)} RSD; ${after(r)} ostalo bi ${n(r.remainingAfter.value, lang)} RSD.`,
         en
           ? `It would use ${n(r.pctOfFree.value, lang)}% of the free capital; the one-month reserve of ${n(r.buffer.value, lang)} RSD stays untouched.`
           : `To je ${n(r.pctOfFree.value, lang)}% slobodnog kapitala; rezerva od mesec dana (${n(r.buffer.value, lang)} RSD) ostaje netaknuta.`,
@@ -256,8 +307,8 @@ function budgetAnswer(v: MockView, topic: BudgetTopic, lang: Lang): string {
     } else {
       s.push(
         en
-          ? `Not without touching the reserve: ${n(r.price.value, lang)} RSD is ${n(r.shortfall.value, lang)} RSD more than your free capital of ${n(r.freeCapital.value, lang)} RSD at month end.`
-          : `Ne bez diranja rezerve: ${n(r.price.value, lang)} RSD je ${n(r.shortfall.value, lang)} RSD više od slobodnog kapitala do kraja meseca (${n(r.freeCapital.value, lang)} RSD).`,
+          ? `Not without touching the reserve: ${asked(r).replace(/^a purchase of /, '')} is ${n(r.shortfall.value, lang)} RSD more than your free capital of ${n(r.freeCapital.value, lang)} RSD at month end.`
+          : `Ne bez diranja rezerve: ${asked(r).replace(/^kupovina od /, '')} je ${n(r.shortfall.value, lang)} RSD više od slobodnog kapitala do kraja meseca (${n(r.freeCapital.value, lang)} RSD).`,
         en
           ? `The free capital already keeps a one-month reserve of ${n(r.buffer.value, lang)} RSD aside.`
           : `Slobodan kapital već čuva rezervu od mesec dana (${n(r.buffer.value, lang)} RSD).`,
@@ -267,7 +318,7 @@ function budgetAnswer(v: MockView, topic: BudgetTopic, lang: Lang): string {
       s.push(
         en
           ? 'Money spent on it is not available for investing this month (Kasica plans at most 50% of free capital for that). The decision is yours; Kasica only compares the numbers.'
-          : 'Novac potrošen na kupovinu ovog meseca nije dostupan za ulaganje (Kasica za to planira najviše 50% slobodnog kapitala). Odluka je vaša; Kasica samo poredi brojeve.',
+          : 'Novac potrošen na to ovog meseca nije dostupan za ulaganje (Kasica za to planira najviše 50% slobodnog kapitala). Odluka je vaša; Kasica samo poredi brojeve.',
       );
     return s.join(' ');
   }
@@ -416,6 +467,97 @@ function opportunitiesAnswer(v: MockView, lang: Lang): string {
   return s.join(' ');
 }
 
+const AGENT_NAME: Record<'budget' | 'brokers', Record<Lang, string>> = {
+  budget: { sr: 'agent Budžet', en: 'the Budget agent' },
+  brokers: { sr: 'agent Brokeri', en: 'the Brokers agent' },
+};
+const lowerFirst = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
+const noDot = (x: string) => x.replace(/\.\s*$/, '');
+
+/** "Zašto je KO odbijena?" — the real reasons from the negotiation, round by round, then the outcome. */
+function rejectionAnswer(v: MockView, lang: Lang): string {
+  const en = lang === 'en';
+  const ng = v.results.get_negotiation;
+  if (!ng.steps.length) return en ? 'There is no negotiation yet — run the report first, then I can tell you why a stock was rejected.' : 'Pregovora još nema — prvo pokrenite izveštaj, pa ću vam reći zašto je neka akcija odbijena.';
+  const all = ng.steps.flatMap((st: any) => st.rejections.map((r: any) => ({ ...r, round: st.round })));
+  const asked: string[] = rejectionQuestion(q(v))?.symbols.length ? rejectionQuestion(q(v))!.symbols : [...new Set<string>(all.map((r: any) => r.symbol))];
+  const s: string[] = [];
+  for (const sym of asked.slice(0, 3)) {
+    const mine = all.filter((r: any) => r.symbol === sym);
+    if (mine.length) {
+      for (const [i, r] of mine.entries()) {
+        const head = i === 0 ? (en ? `${sym} was rejected in round ${r.round} by ${AGENT_NAME[r.by as 'budget'][lang]}` : `${sym} je odbijena u krugu ${r.round}; odbio ju je ${AGENT_NAME[r.by as 'budget'][lang]}`)
+          : en ? `In round ${r.round} ${AGENT_NAME[r.by as 'budget'][lang]} also rejected it` : `U krugu ${r.round} odbio ju je i ${AGENT_NAME[r.by as 'budget'][lang]}`;
+        s.push(`${head}: ${lowerFirst(noDot(r.reason))}.`);
+      }
+      // Rejected earlier, but a later round proposed it again and it passed.
+      const later = [...ng.steps].reverse().find((st: any) => st.round > mine.at(-1).round && st.proposals.some((p: any) => p.symbol === sym));
+      const p = later?.proposals.find((x: any) => x.symbol === sym);
+      if (p && ng.outcome?.symbols.includes(sym))
+        s.push(
+          en
+            ? `In round ${later.round} it was proposed again (${n(p.qty.value, lang)} shares = ${n(p.amount.value, lang)} USD) and passed both checks.`
+            : `U krugu ${later.round} predložena je ponovo (${n(p.qty.value, lang)} kom. = ${n(p.amount.value, lang)} USD) i prošla je obe provere.`,
+        );
+      continue;
+    }
+    const c = ng.symbols.find((x: any) => x.symbol === sym);
+    const proposed = ng.steps.some((st: any) => st.proposals.some((p: any) => p.symbol === sym));
+    if (proposed) s.push(en ? `${sym} was not rejected: it passed both checks.` : `${sym} nije odbijena: prošla je obe provere.`);
+    else if (c?.signal === 'red')
+      s.push(en ? `${sym} was not rejected — it was never proposed, because it is red (falling) on the Kasica indicator.` : `${sym} nije odbijena — nije ni bila predložena, jer je crvena (opada) na Kasica indikatoru.`);
+    else
+      s.push(
+        en
+          ? `${sym} was not rejected — it was not proposed: round 0 proposes up to 3 green stocks with the highest 30-day change, and ${sym} was not among them.`
+          : `${sym} nije odbijena — nije bila predložena: u krugu 0 predlažu se do 3 zelene akcije sa najvećom promenom za 30 dana, a ${sym} nije bila među njima.`,
+      );
+  }
+  if (ng.outcome) s.push(en ? `Outcome of the negotiation: ${ng.outcome.explanation}` : `Ishod pregovora: ${ng.outcome.explanation}`);
+  s.push(en ? 'The limits did not change during the negotiation: at most 50% of free capital and a cost of at most 3%.' : 'Granice se tokom pregovora nisu menjale: najviše 50% slobodnog kapitala i trošak najviše 3%.');
+  return s.join(' ');
+}
+
+/** "Koliko košta kupovina KO?" — the cost first, then the amount it is for. */
+function stockCostAnswer(v: MockView, lang: Lang): string {
+  const en = lang === 'en';
+  const r = v.results.stock_purchase_cost;
+  if (r.error || !r.licensed) {
+    return en ? 'No broker licensed in Serbia publishes a tariff for buying shares, so I cannot compute the cost.' : 'Nijedan broker sa dozvolom u Srbiji ne objavljuje tarifu za kupovinu akcija, pa trošak ne mogu da izračunam.';
+  }
+  const partial = r.licensed.cost.fxFeeNotPublished ? (en ? ', commission only — the FX conversion fee is not published' : ', samo provizija — naknada za konverziju nije objavljena') : '';
+  const amt = `${n(r.amount.value, lang)} USD`;
+  const s: string[] = [
+    en
+      ? `Buying ${r.symbol} for ${amt} costs ${n(r.licensed.cost.cost.value, lang)} USD (${n(r.licensed.cost.costPct.value, lang)}%${partial}) at ${r.licensed.brokerName}, the cheapest broker licensed in Serbia.`
+      : `Kupovina ${r.symbol} za ${amt} košta ${n(r.licensed.cost.cost.value, lang)} USD (${n(r.licensed.cost.costPct.value, lang)}%${partial}) kod brokera ${r.licensed.brokerName}, najjeftinijeg sa dozvolom u Srbiji.`,
+  ];
+  const b = r.basis;
+  s.push(
+    b.kind === 'proposal'
+      ? en
+        ? `That is the amount proposed in round ${b.round} of the negotiation: ${n(b.qty.value, lang)} shares at the last close of ${n(r.lastClose.value, lang)} USD.`
+        : `To je iznos iz predloga u krugu ${b.round} pregovora: ${n(b.qty.value, lang)} kom. po poslednjoj ceni od ${n(r.lastClose.value, lang)} USD.`
+      : b.kind === 'one_share'
+        ? en
+          ? `${r.symbol} was not proposed in the latest report, so this is for one share at the last close; at a larger amount the minimum commission weighs less.`
+          : `${r.symbol} nije bila u predlogu poslednjeg izveštaja, pa je ovo za jednu akciju po poslednjoj ceni; na većem iznosu minimalna provizija manje opterećuje.`
+        : en
+          ? `That is the amount you named; the last close is ${n(r.lastClose.value, lang)} USD.`
+          : `To je iznos koji ste naveli; poslednja cena je ${n(r.lastClose.value, lang)} USD.`,
+    r.withinLimit
+      ? en ? `That is within Kasica's limit of ${n(r.limitPct.value, lang)}%.` : `To je u granici od ${n(r.limitPct.value, lang)}% koju Kasica koristi.`
+      : en ? `That is above Kasica's limit of ${n(r.limitPct.value, lang)}%, so the Brokers agent would reject it.` : `To je iznad granice od ${n(r.limitPct.value, lang)}% koju Kasica koristi, pa bi je agent Brokeri odbio.`,
+  );
+  if (r.unlicensedReference)
+    s.push(
+      en
+        ? `${r.unlicensedReference.brokerName} would cost ${n(r.unlicensedReference.cost.cost.value, lang)} USD, but it is not licensed in Serbia, so it is shown for comparison only.`
+        : `${r.unlicensedReference.brokerName} bi koštao ${n(r.unlicensedReference.cost.cost.value, lang)} USD, ali nema dozvolu u Srbiji, pa je samo za poređenje.`,
+    );
+  return s.join(' ');
+}
+
 function brokersAnswer(v: MockView, lang: Lang, amount: number | undefined): string {
   const en = lang === 'en';
   const brokers: any[] = v.results.list_brokers.brokers;
@@ -492,6 +634,7 @@ export const chatMockPolicies: Record<string, MockPolicy> = {
     { call: 'get_fixed_costs_status' },
     (v) => {
       const topic = budgetTopic(q(v));
+      if (topic.kind === 'top') return { call: 'get_top_spending' };
       if (topic.kind === 'purchase' && topic.amount) return { call: 'check_purchase', args: { price: topic.amount, currency: topic.currency } };
       const cats: any[] = v.results.get_spend_vs_plan.categories;
       const cat = topic.kind === 'category' ? topic.category : [...cats].sort((a, b) => b.deviationPct.value - a.deviationPct.value)[0].category;
@@ -499,19 +642,35 @@ export const chatMockPolicies: Record<string, MockPolicy> = {
     },
     (v) => ({ call: answerToolName('budget'), args: { text: budgetAnswer(v, budgetTopic(q(v)), langOf(v.userMessage)) } }),
   ]),
-  [answerToolName('opportunities')]: sequence([
-    { call: 'scan_market' },
-    (v) => ({ call: answerToolName('opportunities'), args: { text: opportunitiesAnswer(v, langOf(v.userMessage)) } }),
+  [answerToolName('opportunities')]: (view) =>
+    rejectionQuestion(q(view))
+      ? sequence([{ call: 'get_negotiation' }, (v) => ({ call: answerToolName('opportunities'), args: { text: rejectionAnswer(v, langOf(v.userMessage)) } })])(view)
+      : sequence([{ call: 'scan_market' }, (v) => ({ call: answerToolName('opportunities'), args: { text: opportunitiesAnswer(v, langOf(v.userMessage)) } })])(view),
+  [answerToolName('brokers')]: (view) => {
+    const cq = stockCostQuestion(q(view));
+    return cq
+      ? sequence([
+          { call: 'stock_purchase_cost', args: { symbol: cq.symbol, ...(cq.amount ? { amount: cq.amount } : {}) } },
+          (v) => ({ call: answerToolName('brokers'), args: { text: stockCostAnswer(v, langOf(v.userMessage)) } }),
+        ])(view)
+      : brokersPolicy(view);
+  },
+  answer_client: sequence([
+    { call: 'get_specialist_answers' },
+    (v) => ({ call: 'answer_client', args: { text: composeMockAnswer(langOf(v.userMessage), v.results.get_specialist_answers) } }),
   ]),
-  [answerToolName('brokers')]: sequence([
+};
+
+const brokersPolicy: MockPolicy = sequence([
     { call: 'list_brokers' },
     (v) => {
       const amount = brokerAmountFrom(q(v), recent(v), reportBlock(v));
       return amount ? { call: 'trade_cost', args: { amount, currency: 'USD' } } : { call: answerToolName('brokers'), args: { text: brokersAnswer(v, langOf(v.userMessage), undefined) } };
     },
     (v) => ({ call: answerToolName('brokers'), args: { text: brokersAnswer(v, langOf(v.userMessage), brokerAmountFrom(q(v), recent(v), reportBlock(v))) } }),
-  ]),
-  [answerToolName('portfolio')]: sequence([
+  ]);
+
+chatMockPolicies[answerToolName('portfolio')] = sequence([
     { call: 'get_portfolio_pl' },
     (v) => {
       const lang = langOf(v.userMessage);
@@ -540,12 +699,8 @@ export const chatMockPolicies: Record<string, MockPolicy> = {
             ].filter(Boolean).join(' ');
       return { call: answerToolName('portfolio'), args: { text } };
     },
-  ]),
-  answer_client: sequence([
-    { call: 'get_specialist_answers' },
-    (v) => ({ call: 'answer_client', args: { text: composeMockAnswer(langOf(v.userMessage), v.results.get_specialist_answers) } }),
-  ]),
-};
+  ]);
+
 
 /** One suggested next question per domain, so the client knows what else to ask. */
 export const NEXT_QUESTION: Record<SpecialistKey, Record<Lang, string>> = {

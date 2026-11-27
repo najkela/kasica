@@ -6,7 +6,8 @@ import { sequence, type MockView } from '../runtime/mock-runner.js';
 import { handler, OnEvent } from '../runtime/specs.js';
 import { MAX_COST_PCT } from '../tools/allocation.js';
 import { brokerFacts, cheapestBroker, cheapestLicensed, costsAtAllBrokers, exceedsCostLimit, SAMPLE_TRADES_USD, tradeCost } from '../tools/brokers.js';
-import type { BrokerResult, CandidateCost, Rejection } from '../types.js';
+import type { BrokerResult, CandidateCost, Rejection, Sourced } from '../types.js';
+import { lastClose as lastCloseOf } from '../tools/market.js';
 import { collectNumbers } from './numbers.js';
 import { createSpecialist, reportMarker } from './specialist.js';
 import { codeTool } from './tools.js';
@@ -104,6 +105,42 @@ export function brokerChecks(ctx: KasicaContext): { costs: CandidateCost[]; reje
   return { costs, rejections };
 }
 
+/** "Koliko košta kupovina KO?" — the amount's basis is stated, never assumed silently. */
+export function stockPurchaseCost(ctx: KasicaContext, symbol: string, clientAmountUsd?: number) {
+  const series = ctx.data.market[symbol];
+  if (!series) return { error: `${symbol} is not in Kasica data` };
+  const lastClose = lastCloseOf(series);
+  const s = ctx.state;
+  const step = [...s.negotiation.steps].reverse().find((st) => st.proposals.some((p) => p.symbol === symbol));
+  const proposal = step?.proposals.find((p) => p.symbol === symbol);
+  let basis: { kind: 'client_amount' } | { kind: 'proposal'; round: number; qty: Sourced<number> } | { kind: 'one_share' };
+  let amount: Sourced<number>;
+  if (clientAmountUsd) {
+    basis = { kind: 'client_amount' };
+    amount = { value: clientAmountUsd, source: 'client question', asOf: lastClose.asOf };
+  } else if (step && proposal) {
+    basis = { kind: 'proposal', round: step.round, qty: proposal.qty };
+    amount = proposal.amount;
+  } else {
+    basis = { kind: 'one_share' };
+    amount = lastClose;
+  }
+  const licensed = cheapestLicensed(ctx.data.brokers, amount, 'USD', s.fx);
+  const unlicensed = cheapestBroker(ctx.data.brokers.filter((b) => !b.licensedInSerbia.value), amount, 'USD', s.fx);
+  return {
+    symbol,
+    lastClose,
+    basis,
+    amount,
+    currency: 'USD',
+    licensed: licensed && { brokerName: licensed.brokerName, cost: licensed.cost },
+    withinLimit: licensed ? licensed.cost.costPct.value <= MAX_COST_PCT.value : undefined,
+    limitPct: MAX_COST_PCT,
+    unlicensedReference: unlicensed && { brokerName: unlicensed.brokerName, cost: unlicensed.cost },
+    finalStatus: s.candidates.find((c) => c.symbol === symbol)?.status,
+  };
+}
+
 export function createBrokersAgent(ctx: KasicaContext): Agent {
   return createSpecialist(ctx, {
     key: 'brokers',
@@ -129,6 +166,13 @@ export function createBrokersAgent(ctx: KasicaContext): Agent {
             notComputed: ctx.data.brokers.filter((x) => !tradeCost(x, a, cur, ctx.state.fx)).map((x) => ({ brokerId: x.id, name: x.name, reason: x.feeNote })),
           };
         },
+      ),
+      codeTool(
+        'stock_purchase_cost',
+        'Cost of buying one stock: at the amount the client gives, else at the amount proposed for it in the latest negotiation round, else for one share at the last close. Licensed brokers decide; the unlicensed one is a reference only.',
+        { symbol: { type: 'string', enum: Object.keys(ctx.data.market) }, amount: { type: 'number', exclusiveMinimum: 0 } },
+        ['symbol'],
+        ({ symbol, amount }) => stockPurchaseCost(ctx, String(symbol).toUpperCase(), amount === undefined ? undefined : Number(amount)),
       ),
       codeTool(
         'submit_brokers',

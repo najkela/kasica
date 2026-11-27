@@ -148,6 +148,27 @@ export function checkPurchase(input: BudgetInput, price: Sourced<number>) {
   };
 }
 
+/**
+ * Tool: where the money went this month (up to today): fixed costs already paid and variable spending per category,
+ * largest first, each with its share of the total outflow so far. Unpaid fixed costs are listed separately.
+ */
+export function topSpending(input: BudgetInput) {
+  const today = todayOf(input);
+  const { month } = parts(today);
+  const fixed = fixedCostsStatus(input);
+  const items = [
+    ...fixed.filter((f) => f.paid.value).map((f) => ({ kind: 'fixed' as const, id: f.id, name: f.name, amount: f.amount })),
+    ...spendVsPlan(input).map((c) => ({ kind: 'variable' as const, id: c.category, name: c.category, amount: c.spent, plan: c.plan, deviationPct: c.deviationPct })),
+  ];
+  const totalV = items.reduce((a, i) => a + i.amount.value, 0);
+  const total = derived(round(totalV), `paid fixed costs + variable spending ${month}-01…${today}`, items.map((i) => i.amount));
+  const ranked = items
+    .sort((a, b) => b.amount.value - a.amount.value)
+    .map((i) => ({ ...i, sharePct: derived(totalV ? round((i.amount.value / totalV) * 100, 1) : 0, 'amount ÷ total outflow this month × 100', [i.amount, total]) }));
+  const unpaidFixed = fixed.filter((f) => !f.paid.value).map((f) => ({ id: f.id, name: f.name, amount: f.amount }));
+  return { month, asOf: today, total, items: ranked, unpaidFixed };
+}
+
 /** Everything the submit tool stores (numbers by code; advice text by the model). */
 export function computeBudget(input: BudgetInput, advice: string[]): BudgetResult {
   const today = todayOf(input);

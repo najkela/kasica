@@ -84,16 +84,18 @@ export function wantsStockPick(question: string): boolean {
 }
 
 const BUY = / (kupi|kupim|kupiti|kupovin|kupujem|priustim|priustiti|platim|buy|afford|purchase)/;
-const THING = / (telefon|mobilni|laptop|racunar|kompjuter|auto|kola |bicikl|motor|patike|televizor|tv |frizider|masin|odmor|putovanj|letovanj|zimovanj|stan |phone|car |bike|computer|trip|holiday|vacation|sofa|kauc)/;
+const THING = / (telefon|mobilni|laptop|racunar|kompjuter|auto|kola |bicikl|motor|patike|televizor|tv |frizider|masin|odmor|putovanj|letovanj|zimovanj|more |moru |planin|stan |phone|car |bike|computer|trip|holiday|vacation|seaside|sofa|kauc)/;
 
 /** A purchase of a thing (not a stock), with its price if the question gives one. */
 export function purchaseOfThing(question: string): { amount?: number; currency: 'RSD' | 'EUR' | 'USD' } | undefined {
   const q = words(question);
-  if (!BUY.test(q) || / (akcij|deonic|stock|share)/.test(q)) return undefined;
+  if (/ (akcij|deonic|stock|share)/.test(q)) return undefined;
   const st = stockMentions(question);
   if (st.known.length || st.unknown.length) return undefined;
   const m = /(\d[\d.,\s]*\d|\d)\s*(hiljad\w*|k\b)?\s*(din\w*|rsd|eur\w*|evr\w*|€|usd|dolar\w*)?/.exec(normalize(question));
   const hasMoney = m && (m[3] || m[2]);
+  // "Mogu li da kupim telefon?" needs a buying word; "more za 600 evra" (a trip with a price) does not.
+  if (!BUY.test(q) && (!(hasMoney && THING.test(q)) || FIXED.some(([re]) => re.test(q)))) return undefined;
   if (!hasMoney && !THING.test(q)) return undefined;
   if (!m) return { currency: 'RSD' };
   let amount = Number(m[1]!.replace(/[\s.]/g, '').replace(',', '.'));
@@ -108,6 +110,7 @@ export type BudgetTopic =
   | { kind: 'fixed'; id: 'rent' | 'utilities' | 'phone' | 'loan' | 'subscriptions' }
   | { kind: 'category'; category: 'food' | 'gym' | 'comfort' | 'entertainment' | 'transport' }
   | { kind: 'balance' }
+  | { kind: 'top' }
   | { kind: 'general' };
 
 const FIXED: [RegExp, 'rent' | 'utilities' | 'phone' | 'loan' | 'subscriptions'][] = [
@@ -130,21 +133,54 @@ export function budgetTopic(question: string): BudgetTopic {
   const purchase = purchaseOfThing(question);
   if (purchase) return { kind: 'purchase', ...purchase };
   const q = words(question);
+  if (wantsTopSpending(question)) return { kind: 'top' };
   for (const [re, id] of FIXED) if (re.test(q)) return { kind: 'fixed', id };
   for (const [re, category] of CATEGORY) if (re.test(q)) return { kind: 'category', category };
   if (/ (stanje|na racunu|imam na|balance|in my account)/.test(q)) return { kind: 'balance' };
   return { kind: 'general' };
 }
 
+/** "Gde mi ode najviše para?", "Na šta najviše trošim?", "Where does most of my money go?" */
+export function wantsTopSpending(question: string): boolean {
+  return / gde (mi |mi se |se )?(ode|odlazi|odlaze|idu|ide|trosi|potrosi)| na sta (mi )?(najvise |najvise mi )?(trosim|ode|odlazi|potrosim|ide)| najvis\w* (para|novca|trosim|potros|odlazi|ode)| najvec\w* (trosk|izdat|stavk)| where (does|do|did) (most of )?my money| biggest (expense|spend|cost)| spend (the )?most| most of my money/.test(
+    words(question),
+  );
+}
+
+/** "Zašto je KO odbijena?", "Why was TSLA rejected?" — the symbols asked about (empty = all rejections). */
+export function rejectionQuestion(question: string): { symbols: string[] } | undefined {
+  const q = words(question);
+  if (!/ (zasto|zbog cega|razlog|why|reason)/.test(q) || !/ (odbij|odbacen|nije prosl|nisu prosl|ne prolaz|reject|did not pass|didn t pass|failed)/.test(q)) return undefined;
+  return { symbols: stockMentions(question).known };
+}
+
+/** "Koliko košta kupovina KO?", "What does buying KO cost?" — the cost of buying a stock in Kasica's data. */
+export function stockCostQuestion(question: string): { symbol: string; amount?: number } | undefined {
+  if (rejectionQuestion(question)) return undefined;
+  const q = words(question);
+  const sym = stockMentions(question).known[0];
+  if (!sym) return undefined;
+  if (!/ (kosta|kostal|kostati|kostace|kosto|trosak|troskov|naknad|provizij|cost|costs|fee|fees|how much (is|does|would) (it|buying|a purchase))/.test(q)) return undefined;
+  const m = /(\d[\d.,]*)\s*(usd|\$|dolar)/.exec(normalize(question));
+  const amount = m ? Number(m[1]!.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')) : undefined;
+  return { symbol: sym, ...(amount && Number.isFinite(amount) ? { amount } : {}) };
+}
+
 /** Plain-language summary for the live prompt (the same analysis the scripted answers use). */
 export function describeQuestion(question: string): string {
   const st = stockMentions(question);
   const parts: string[] = [];
+  const rq = rejectionQuestion(question);
+  if (rq) parts.push(`why ${rq.symbols.join(', ') || 'candidates'} were rejected: quote the real reasons per round from get_negotiation (first sentence = the reason)`);
+  const cq = stockCostQuestion(question);
+  if (cq) parts.push(`cost of buying ${cq.symbol}: first sentence = the cost from stock_purchase_cost (licensed broker), then the basis of the amount`);
+  if (wantsTopSpending(question)) parts.push('where the money goes: first sentence = the largest items from get_top_spending');
   if (st.known.length) parts.push(`stocks in Kasica data: ${st.known.join(', ')}`);
   if (st.unknown.length) parts.push(`stocks NOT in Kasica data (say so, never give a price): ${st.unknown.join(', ')}`);
   if (wantsStockPick(question)) parts.push('the client asks what to buy: do not recommend; show what Kasica can check');
   const t = budgetTopic(question);
   if (t.kind === 'purchase') parts.push(`purchase of a thing${t.amount ? ` for ${t.amount} ${t.currency}` : ''}: compare with free capital (check_purchase)`);
-  else if (t.kind !== 'general') parts.push(`budget topic: ${t.kind === 'fixed' ? `fixed cost ${t.id}` : t.kind === 'category' ? `category ${t.category}` : 'account balance'}`);
+  else if (t.kind === 'fixed' || t.kind === 'category' || t.kind === 'balance')
+    parts.push(`budget topic: ${t.kind === 'fixed' ? `fixed cost ${t.id}` : t.kind === 'category' ? `category ${t.category}` : 'account balance'}`);
   return parts.join('; ') || 'general';
 }

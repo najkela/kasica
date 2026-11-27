@@ -125,6 +125,33 @@ export function negotiate(ctx: KasicaContext, selfId: string, reportId: string, 
   publishCounter(ctx, selfId, reportId, cp, round);
 }
 
+/**
+ * The numbers inside a rejection reason. Reasons are written by code (the check handlers of agents 1 and 3, from
+ * sourced amounts and tariffs), never by a model, so a chat answer may quote them. Read in the reason's language.
+ */
+export function reasonNumbers(reason: string, lang: 'sr' | 'en'): number[] {
+  return [...reason.matchAll(/\d+(?:[.,]\d+)*/g)]
+    .map((m) => Number(lang === 'sr' ? m[0].replace(/\./g, '').replace(',', '.') : m[0].replace(/,/g, '')))
+    .filter(Number.isFinite);
+}
+
+/** Read-only view of the negotiation for chat answers ("Zašto je KO odbijena?"). Reasons are the agents' own texts. */
+export function negotiationView(ctx: KasicaContext) {
+  const s = ctx.state;
+  return {
+    hasReport: Boolean(s.report),
+    selectionRule: 'round 0 proposes up to 3 green stocks with the highest 30-day change, splitting 50% of free capital between them',
+    steps: s.negotiation.steps.map((st) => ({
+      round: st.round,
+      kind: st.kind,
+      proposals: st.proposals.map((p) => ({ symbol: p.symbol, qty: p.qty, amount: p.amount })),
+      rejections: st.rejections.map((r) => ({ symbol: r.symbol, by: r.by, reason: r.reason, numbers: reasonNumbers(r.reason, s.settings.lang) })),
+    })),
+    outcome: s.negotiation.outcome,
+    symbols: s.candidates.map((c) => ({ symbol: c.symbol, signal: c.indicator.signal, status: c.status })),
+  };
+}
+
 export function createOpportunitiesAgent(ctx: KasicaContext): Agent {
   return createSpecialist(ctx, {
     key: 'opportunities',
@@ -141,6 +168,13 @@ export function createOpportunitiesAgent(ctx: KasicaContext): Agent {
           rows: scanMarket(ctx),
           dataKind: ctx.data.marketKind,
         })),
+        codeTool(
+          'get_negotiation',
+          'The negotiation of the latest report between agents 2, 1 and 3: each round with its proposals, every rejection with its reason, and the outcome; plus each symbol\'s signal and final status.',
+          {},
+          [],
+          () => negotiationView(ctx),
+        ),
         codeTool('get_kasica_indicator', 'Kasica indicator values (fast, slow, macd, sig1, previous sig1, signal, validBars) for one symbol.', symbolArg, ['symbol'], ({ symbol }) => {
           const s = series(symbol);
           return s ? indicator(s) : { error: `unknown symbol ${symbol}` };

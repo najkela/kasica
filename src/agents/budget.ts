@@ -7,7 +7,7 @@ import { handler, OnEvent } from '../runtime/specs.js';
 import { allocation, convert } from '../tools/allocation.js';
 import {
   accountBalance, checkPurchase, compareWithPreviousMonth, computeBudget, daysLeft, estimateCutSavings, fixedCostsStatus,
-  projectedFreeCapital, spendVsPlan, todayOf, type BudgetInput,
+  projectedFreeCapital, spendVsPlan, todayOf, topSpending, type BudgetInput,
 } from '../tools/budget.js';
 import type { CategoryStatus } from '../types.js';
 import { collectNumbers } from './numbers.js';
@@ -47,6 +47,13 @@ export function createBudgetAgent(ctx: KasicaContext): Agent {
           comparison: compareWithPreviousMonth(input),
         })),
         codeTool(
+          'get_top_spending',
+          'Where the money went this month so far: paid fixed costs and variable categories, largest first, with % of the total.',
+          {},
+          [],
+          () => topSpending(input),
+        ),
+        codeTool(
           'check_purchase',
           'Can the client afford a purchase of a thing (not a stock)? Compares the price with projected free capital at month end.',
           { price: { type: 'number', exclusiveMinimum: 0 }, currency: { type: 'string', enum: ['RSD', 'EUR', 'USD'] } },
@@ -54,7 +61,8 @@ export function createBudgetAgent(ctx: KasicaContext): Agent {
           ({ price, currency }) => {
             const cur = (currency ?? 'RSD') as 'RSD' | 'EUR' | 'USD';
             const p = { value: Number(price), source: 'client question', asOf: todayOf(input) };
-            return checkPurchase(input, convert(p, cur, 'RSD', ctx.state.fx));
+            const asked = { amount: p, currency: cur, ...(cur === 'RSD' ? {} : { rate: ctx.state.fx[cur] }) };
+            return { asked, ...checkPurchase(input, convert(p, cur, 'RSD', ctx.state.fx)) };
           },
         ),
         codeTool(
