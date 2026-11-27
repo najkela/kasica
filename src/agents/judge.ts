@@ -1,4 +1,4 @@
-import { createAgent, type Agent, type ModelContext, type SituationHandler } from '@mozaik-ai/core';
+import { createAgent, type Agent, type SituationHandler } from '@mozaik-ai/core';
 import { markFinish, markStart, publish, type KasicaContext } from '../runtime/context.js';
 import { ERROR_PREFIX, EV, READY_EVENTS, type ReadyPayload, type ReportRequestedPayload } from '../runtime/events.js';
 import { sequence } from '../runtime/mock-runner.js';
@@ -45,7 +45,6 @@ export function createJudgeAgent(ctx: KasicaContext): Agent {
   const chatLoops = new Map<string, () => string>();
   const genericAnswer = (lang = ctx.state.settings.lang) => unknownQuestionAnswer(lang);
   let agent: Agent;
-  let chatContext: ModelContext | undefined;
   const selfId = () => agent.getId();
   const instruction = `${JUDGE_INSTRUCTION}\n\n${COMMON_RULES}`;
 
@@ -143,7 +142,8 @@ export function createJudgeAgent(ctx: KasicaContext): Agent {
     if (!turn || answered.has(questionId)) return;
     answered.add(questionId);
     clearTimeout(chatTimers.get(questionId));
-    chatContext ??= freshContext(instruction);
+    // Fresh context per question: memory comes from get_specialist_answers (recent conversation + latest report).
+    const chatContext = freshContext(instruction);
     const tools = [
       codeTool('get_specialist_answers', 'Answers from the specialist agents that took this question, the recent conversation and the latest report.', {}, [], () => ({
         question: toLatin(turn.question),

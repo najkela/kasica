@@ -2,6 +2,7 @@
  * Serbian script handling for chat: questions in Cyrillic are transliterated to Latin before domain matching, and the
  * answer is written back in Cyrillic. Broker and company names, tickers, currency codes and URLs stay in Latin.
  */
+import { SYMBOLS } from '../data/market.js';
 import type { Lang } from '../types.js';
 
 const CYR_TO_LAT: Record<string, string> = {
@@ -42,7 +43,13 @@ const KEEP_LATIN = [
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Protected spans: URLs, known names, and all-caps tokens (tickers, currencies, P/L, EMA55, NBS…). */
 const PROTECT = new RegExp(
-  [String.raw`https?://\S+`, ...KEEP_LATIN.map(escapeRe), String.raw`\b(?:[A-Z][A-Z0-9]+|[A-Z]/[A-Z])\b`].join('|'),
+  [
+    String.raw`https?://\S+`,
+    ...KEEP_LATIN.map(escapeRe),
+    // tickers (incl. the one-letter V), then any all-caps token: currencies, P/L, EMA55, NBS…
+    String.raw`\b(?:${SYMBOLS.join('|')})\b(?![a-zčćžšđ])`,
+    String.raw`\b(?:[A-Z][A-Z0-9]+|[A-Z]/[A-Z])\b`,
+  ].join('|'),
   'g',
 );
 

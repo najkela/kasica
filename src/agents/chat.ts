@@ -45,8 +45,15 @@ export function previousTurns(ctx: KasicaContext, questionId: string, n = 3): Ch
  * A follow-up ("a kod drugog?", "and last month?") names no domain; the specialists that answered the previous turn
  * take it again. Each specialist checks this for itself from the shared conversation.
  */
+const FOLLOW_UP = /^(a|i|pa|and|so|what about|how about|sta je sa|sta kaze)\b|\b(drug\w*|ostal\w*|isto|prethodn\w*|prosl\w*|other|others|same|previous|last one|that one)\b/;
+
+/** Words that point back to the conversation ("a…", "kod drugog", "what about…"). */
+export function looksLikeFollowUp(question: string): boolean {
+  return FOLLOW_UP.test(normalize(question).replace(/[^\p{L}\p{N} ]/gu, ' ').trim());
+}
+
 export function isFollowUpFor(ctx: KasicaContext, key: SpecialistKey, questionId: string, question: string): boolean {
-  if (SPECIALISTS.some((k) => inDomain(k, question))) return false;
+  if (SPECIALISTS.some((k) => inDomain(k, question)) || !looksLikeFollowUp(question)) return false;
   const prev = previousTurns(ctx, questionId, 1)[0];
   return Boolean(prev?.claims.includes(key));
 }
@@ -154,7 +161,10 @@ export function allowedForTurn(ctx: KasicaContext, turn: ChatTurn): Set<number> 
   const set = collectNumbers({ b: s.budget, c: s.candidates, br: s.brokerAnalysis, cc: s.candidateCosts, p: s.portfolio, fx: s.fx, r: s.report?.cards });
   for (const n of turn.facts) set.add(n);
   // Follow-ups may repeat numbers that tools returned for the previous questions.
-  for (const t of previousTurns(ctx, turn.questionId)) for (const n of t.facts) set.add(n);
+  for (const t of previousTurns(ctx, turn.questionId)) {
+    for (const n of t.facts) set.add(n);
+    for (const n of numbersInText(t.question)) set.add(n); // the client's own numbers ("za 300 USD")
+  }
   for (const n of RULE_NUMBERS) set.add(n);
   for (const n of numbersInText(turn.question)) set.add(n);
   return set;

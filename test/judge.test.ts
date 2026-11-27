@@ -147,9 +147,13 @@ describe('agent 5: chat (question.asked → specialists react by domain)', () =>
     await k.ask('Koji broker je najjeftiniji za 300 USD?');
     const a = await k.ask('A koliko kod drugog?');
     expect(k.state.chat[1]!.claims).toEqual(['brokers']); // follow-up with no domain word → previous specialist takes it
-    expect(a).toMatch(/Za kupovinu od 300 USD/);
+    expect(a).toMatch(/^Za kupovinu od 300 USD najjeftiniji je XTB/);
     expect(a).toMatch(/Najjeftiniji licencirani broker sa objavljenom tarifom je Raiffeisen banka a\.d\. Beograd/);
     expect(k.state.chat[1]!.removed).toEqual([]);
+    // An unrelated question right after is not treated as a follow-up.
+    const w = await k.ask('Kakvo je vreme sutra?');
+    expect(k.state.chat[2]!.claims).toEqual([]);
+    expect(w).toMatch(/evo u čemu mogu da pomognem/);
   });
 
   it('a broker question with an amount goes to the brokers agent; a mixed question to two agents', async () => {
@@ -187,6 +191,15 @@ describe('agent 5: chat (question.asked → specialists react by domain)', () =>
     expect(splitSentences(c.split('\n\n')[0]!).length).toBeLessThanOrEqual(10);
     // Serbian text is all Cyrillic; only names, tickers and currency codes (KO, USD, RSD) stay Latin.
     expect(c.split('\n\n')[0]).not.toMatch(/[a-zčćšžđ]{3,}/);
+  });
+
+  it('an unrecognised question after other questions gets its own answer, not a previous one', async () => {
+    const k = createKasica({ logDir: null, data });
+    await k.ask('How is my portfolio doing?');
+    const a = await k.ask('Kakvo je vreme sutra?');
+    expect(k.state.chat[1]!.claims).toEqual([]);
+    expect(a).toMatch(/^Nisam siguran na šta se pitanje odnosi/);
+    expect(a).not.toMatch(/portfolio is worth/);
   });
 
   it('an English question gets an English answer even when the app language is Serbian', async () => {

@@ -14,6 +14,7 @@ describe('Serbian Cyrillic ↔ Latin for chat', () => {
       'Куповина KO од 300 USD код XTB кошта 1,5 USD; Raiffeisen banka a.d. Beograd је лиценциран.',
     );
     expect(toCyrillic('Ilirika i Kapital RS, P/L, EMA55, https://www.xtb.com/int')).toBe('Ilirika и Kapital RS, P/L, EMA55, https://www.xtb.com/int');
+    expect(toCyrillic('Zelene su TSLA, KO, JNJ, AAPL i V. Vidimo.')).toBe('Зелене су TSLA, KO, JNJ, AAPL и V. Видимо.');
   });
 
   it('domain detection works on Cyrillic questions', () => {
@@ -31,5 +32,16 @@ describe('Serbian Cyrillic ↔ Latin for chat', () => {
     expect(detectQuestionLang('How much can I save this month?', 'sr')).toEqual({ lang: 'en', cyrillic: false });
     expect(detectQuestionLang('A koliko kod drugog brokera?', 'en')).toEqual({ lang: 'sr', cyrillic: false });
     expect(detectQuestionLang('XTB?', 'sr')).toEqual({ lang: 'sr', cyrillic: false });
+  });
+});
+
+describe('follow-up detection', () => {
+  it('recognises questions that point back to the conversation, in Latin and Cyrillic', async () => {
+    const { looksLikeFollowUp } = await import('../src/agents/chat.js');
+    expect(looksLikeFollowUp('A koliko kod drugog?')).toBe(true);
+    expect(looksLikeFollowUp('А колико код другог?')).toBe(true);
+    expect(looksLikeFollowUp('What about the other one?')).toBe(true);
+    expect(looksLikeFollowUp('Kakvo je vreme sutra?')).toBe(false);
+    expect(looksLikeFollowUp('Zdravo!')).toBe(false);
   });
 });
