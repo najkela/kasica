@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createKasica } from '../src/runtime/kasica.js';
+import { loadLatestRecording } from '../src/runtime/replay.js';
 import { analyseAll } from '../src/tools/market.js';
 import { counterProposal, MAX_ROUNDS, rejectionLog } from '../src/tools/negotiation.js';
 import { fixtureData, TEST_FX } from './fixture-data.js';
@@ -103,8 +104,8 @@ describe('cross-checks and negotiation between agents 2, 1 and 3 (integration)',
     expect(all).toHaveLength(4);
     expect(report.rejections).toEqual([]);
     // …but the panel's list still shows all four round-0 rejections, with their round and reason.
-    expect(report.rejectionLog.map((r) => `${r.round} ${r.symbol} ${r.by}`)).toEqual(all);
-    for (const r of report.rejectionLog) expect(r.reason).toMatch(/\S/);
+    expect(report.rejectionLog!.map((r) => `${r.round} ${r.symbol} ${r.by}`)).toEqual(all);
+    for (const r of report.rejectionLog!) expect(r.reason).toMatch(/\S/);
   });
 
   it('rejectionLog keeps the order of rounds and falls back to the applied verdicts without a negotiation', () => {
@@ -121,6 +122,15 @@ describe('cross-checks and negotiation between agents 2, 1 and 3 (integration)',
     );
     expect(log.map((r) => `${r.round}:${r.symbol}:${r.by}`)).toEqual(['0:A:budget', '0:B:brokers', '1:B:brokers', '2:C:budget']);
     expect(rejectionLog({ steps: [] }, [rej('Z', 'brokers', 1)])).toEqual([rej('Z', 'brokers', 1)]);
+  });
+
+  it('the recorded live run (no rejectionLog in its report) still lists every round-0 rejection from its negotiation', () => {
+    const rec = loadLatestRecording()!.recording;
+    const steps = rec.report.negotiation!.steps;
+    const expected = steps.flatMap((st) => st.rejections.map((r) => `${st.round} ${r.symbol} ${r.by}`));
+    expect(expected.length).toBeGreaterThan(0);
+    const shown = rec.report.rejectionLog ?? rejectionLog(rec.report.negotiation, rec.report.rejections);
+    expect(shown.map((r) => `${r.round} ${r.symbol} ${r.by}`)).toEqual(expected);
   });
 
   it('reasons are in English when the interface is English', async () => {

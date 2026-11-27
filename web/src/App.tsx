@@ -8,6 +8,10 @@ import { Purchase } from './Purchase';
 import { fmtNum } from './format';
 import en from './i18n/en.json';
 import sr from './i18n/sr.json';
+import { rejectionLog } from '../../src/negotiation-log';
+
+/** Every rejection from every round; reports recorded before `rejectionLog` existed derive it from their negotiation. */
+const rejectionsOf = (r: Report) => r.rejectionLog ?? rejectionLog(r.negotiation, r.rejections);
 
 export type Strings = typeof sr;
 const STRINGS: Record<Lang, Strings> = { sr, en };
@@ -196,11 +200,11 @@ export function App() {
                 {report && (
                   <div className="panel checks">
                     <h2>{t.crossChecks}</h2>
-                    {(report.rejectionLog ?? report.rejections).length === 0 ? (
+                    {rejectionsOf(report).length === 0 ? (
                       <p className="muted">{t.noRejections}</p>
                     ) : (
                       <ul className="reject-list">
-                        {(report.rejectionLog ?? report.rejections).map((r, i) => (
+                        {rejectionsOf(report).map((r, i) => (
                           <li key={`${r.version ?? ''}-${r.symbol}-${r.by}-${i}`}>
                             {'round' in r && typeof r.round === 'number' && <span className="chip">{t.negotiation.round} {r.round}</span>}
                             <span className="chip reject">✕ {r.symbol}</span>
