@@ -53,31 +53,51 @@ export function brokerResults(ctx: KasicaContext, comments: Map<string, string>)
   });
 }
 
-/** Pure cross-check: cheapest broker per sized candidate; reject if even that costs > 3%. */
+/**
+ * Pure cross-check. The decision uses only brokers that may be offered (licensed in Serbia, share buying, published
+ * fees); a candidate is rejected when even the cheapest of them costs more than 3%. The cheapest unlicensed broker
+ * (XTB) is recorded for reference only and never decides.
+ */
 export function brokerChecks(ctx: KasicaContext): { costs: CandidateCost[]; rejections: Rejection[] } {
   const reportId = ctx.state.currentReportId!;
+  const sr = ctx.state.settings.lang === 'sr';
   const costs: CandidateCost[] = [];
   const rejections: Rejection[] = [];
-  for (const c of ctx.state.candidates.filter((x) => x.position)) {
-    const best = cheapestBroker(ctx.data.brokers, c.position!.amount, 'USD', ctx.state.fx);
-    if (!best) continue;
-    collectNumbers(best, ctx.state.reportFacts);
-    const alt = best.licensedInSerbia ? undefined : cheapestLicensed(ctx.data.brokers, c.position!.amount, 'USD', ctx.state.fx);
-    if (alt) collectNumbers(alt, ctx.state.reportFacts);
-    costs.push({
-      symbol: c.symbol,
-      brokerId: best.brokerId,
-      brokerName: best.brokerName,
-      licensedInSerbia: best.licensedInSerbia,
-      cost: best.cost,
-      ...(alt ? { licensedAlternative: { brokerId: alt.brokerId, brokerName: alt.brokerName, cost: alt.cost } } : {}),
-    });
-    if (exceedsCostLimit(best.cost.costPct.value)) {
+  const unlicensed = ctx.data.brokers.filter((b) => !b.licensedInSerbia.value);
+  for (const c of ctx.state.candidates.filter((x) => x.status === 'proposed' && x.position)) {
+    const amount = c.position!.amount;
+    const best = cheapestLicensed(ctx.data.brokers, amount, 'USD', ctx.state.fx);
+    const ref = cheapestBroker(unlicensed, amount, 'USD', ctx.state.fx);
+    if (ref) collectNumbers(ref, ctx.state.reportFacts);
+    if (!best) {
       rejections.push({
         reportId,
         symbol: c.symbol,
         by: 'brokers',
-        reason: `Cheapest broker (${best.brokerName}) costs ${best.cost.cost.value} USD = ${best.cost.costPct.value}% of the ${c.position!.amount.value} USD position, above the ${MAX_COST_PCT.value}% limit.`,
+        reason: sr
+          ? 'Nijedan broker sa dozvolom u Srbiji ne objavljuje tarifu za kupovinu akcija.'
+          : 'No broker licensed in Serbia publishes a tariff for buying shares.',
+      });
+      continue;
+    }
+    collectNumbers(best, ctx.state.reportFacts);
+    costs.push({
+      symbol: c.symbol,
+      brokerId: best.brokerId,
+      brokerName: best.brokerName,
+      licensedInSerbia: true,
+      cost: best.cost,
+      ...(ref ? { unlicensedReference: { brokerId: ref.brokerId, brokerName: ref.brokerName, cost: ref.cost } } : {}),
+    });
+    if (exceedsCostLimit(best.cost.costPct.value)) {
+      const f = (x: number) => fmt(x, sr ? 'sr' : 'en');
+      rejections.push({
+        reportId,
+        symbol: c.symbol,
+        by: 'brokers',
+        reason: sr
+          ? `Kod brokera ${best.brokerName} trošak je ${f(best.cost.cost.value)} USD = ${f(best.cost.costPct.value)}% pozicije od ${f(amount.value)} USD, iznad granice od ${MAX_COST_PCT.value}%.`
+          : `At ${best.brokerName} the cost is ${f(best.cost.cost.value)} USD = ${f(best.cost.costPct.value)}% of the ${f(amount.value)} USD position, above the ${MAX_COST_PCT.value}% limit.`,
       });
     }
   }

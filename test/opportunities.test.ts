@@ -62,10 +62,12 @@ describe('agent 2 in the runtime', () => {
       }
     });
     await k.requestReport();
-    // budget needs 8 tool calls, opportunities 2 → candidates are first published unsized, then resized
+    // budget needs 8 tool calls, opportunities 2 → candidates are first published unsized, then resized,
+    // then (fixture) re-proposed once after the broker check (negotiation, see crosschecks.test.ts)
     expect(seen).toEqual([
       { version: 1, sized: false },
       { version: 2, sized: true },
+      { version: 3, sized: true },
     ]);
     expect(k.state.candidates.filter((c) => c.position).every((c) => c.position!.sizedFor === 'budget')).toBe(true);
     expect(k.state.candidates.find((c) => c.status === 'proposed')!.reasoning).toMatch(/Analiza podataka, ne investicioni savet/);

@@ -162,5 +162,14 @@
     "freeTurnover": "bez provizije do mesečnog prometa"
   },
   "notPublished": "nije objavljeno",
-  "chatHint": "Enter šalje, Shift+Enter novi red. Možete pisati latinicom ili ćirilicom."
+  "chatHint": "Enter šalje, Shift+Enter novi red. Možete pisati latinicom ili ćirilicom.",
+  "negotiation": {
+    "title": "Pregovaranje agenata",
+    "proposal": "Predlog",
+    "rejected": "Odbijeno",
+    "revised": "Novi predlog",
+    "outcome": "Ishod",
+    "round": "Krug",
+    "shares": "kom."
+  }
 }

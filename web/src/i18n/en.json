@@ -162,5 +162,14 @@
     "freeTurnover": "free up to monthly turnover"
   },
   "notPublished": "not published",
-  "chatHint": "Enter sends, Shift+Enter adds a new line."
+  "chatHint": "Enter sends, Shift+Enter adds a new line.",
+  "negotiation": {
+    "title": "Negotiation between agents",
+    "proposal": "Proposal",
+    "rejected": "Rejected",
+    "revised": "New proposal",
+    "outcome": "Outcome",
+    "round": "Round",
+    "shares": "sh."
+  }
 }

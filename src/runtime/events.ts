@@ -6,6 +6,10 @@ export const EV = {
   brokersReady: 'brokers.ready',
   portfolioReady: 'portfolio.ready',
   candidateRejected: 'candidate.rejected',
+  /** Agent 2 answers a rejection with a new proposal (larger amount or another candidate). */
+  candidatesRevised: 'candidates.revised',
+  /** Agent 2 closes the negotiation: a proposal passed both checks, or nothing passes. */
+  candidatesSettled: 'candidates.settled',
   reportReady: 'report.ready',
   reportTimeout: 'report.timeout',
   agentStarted: 'agent.started',

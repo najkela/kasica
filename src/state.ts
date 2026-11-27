@@ -1,7 +1,7 @@
 import { RuntimeState } from '@mozaik-ai/core';
 import type { PortfolioEntry } from './data/load.js';
 import type {
-  AgentRun, BrokerResult, BudgetResult, Candidate, CandidateCost, FxRates, PortfolioResult, Rejection, Report,
+  AgentRun, BrokerResult, Negotiation, BudgetResult, Candidate, CandidateCost, FxRates, PortfolioResult, Rejection, Report,
   Settings, TimelineEntry,
 } from './types.js';
 
@@ -31,6 +31,8 @@ export class AppState extends RuntimeState {
   candidatesVersion = 0;
   brokerAnalysis?: BrokerResult[];
   candidateCosts: CandidateCost[] = [];
+  /** Proposal → check → counter-proposal rounds between agents 2, 1 and 3 for the current report. */
+  negotiation: Negotiation = { steps: [] };
   portfolio?: PortfolioResult;
   /** Client's positions (seeded from data/portfolio.json, extended by the purchase form). */
   portfolioEntries: PortfolioEntry[] = [];
@@ -55,6 +57,7 @@ export class AppState extends RuntimeState {
     this.candidatesVersion = 0;
     this.brokerAnalysis = undefined;
     this.candidateCosts = [];
+    this.negotiation = { steps: [] };
     this.portfolio = undefined;
     this.report = undefined;
     this.rejections = [];

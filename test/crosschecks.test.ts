@@ -1,47 +1,93 @@
 import { describe, expect, it } from 'vitest';
-import { loadData } from '../src/data/load.js';
 import { createKasica } from '../src/runtime/kasica.js';
-import { fixtureData } from './fixture-data.js';
+import { analyseAll } from '../src/tools/market.js';
+import { counterProposal, MAX_ROUNDS } from '../src/tools/negotiation.js';
+import { fixtureData, TEST_FX } from './fixture-data.js';
 
-describe('cross-checks (integration)', () => {
-  it('agent 1 rejects one candidate for money, agent 3 one for cost; agent 5 applies both', async () => {
-    const base = fixtureData();
-    // Only the Serbia-licensed brokers (minimum commissions of 8–10 EUR) → small positions cost > 3%.
-    const data = { ...base, brokers: base.brokers.filter((b) => b.id !== 'xtb') };
-    const k = createKasica({ logDir: null, data });
-    const events: { type: string; payload: any }[] = [];
-    k.onEvent((e) => events.push({ type: e.type, payload: e.payload }));
-    const report = await k.requestReport();
+type Ev = { type: string; payload: any };
 
-    // Fixture: top-3 greens NVDA (177.24), GOOGL (255.28), JNJ (184.62); allowance = 113,750 RSD ÷ 101.85 × 50% ÷ 3 ≈ 186.16 USD.
-    const byBudget = k.state.rejections.filter((r) => r.by === 'budget').map((r) => r.symbol);
-    const byBrokers = k.state.rejections.filter((r) => r.by === 'brokers').map((r) => r.symbol);
-    expect(byBudget).toEqual(['GOOGL']); // one share 255.28 > 186.16 allowance
-    expect(byBrokers).toContain('NVDA'); // 177.24 position: Ilirika 9.20 + 0.71 = 5.59% > 3%
-    expect(byBudget).not.toContain('NVDA');
+async function run(data = fixtureData()) {
+  const k = createKasica({ logDir: null, data });
+  const events: Ev[] = [];
+  k.onEvent((e) => events.push({ type: e.type, payload: e.payload }));
+  const report = await k.requestReport();
+  return { k, report, events };
+}
 
-    const status = Object.fromEntries(k.state.candidates.map((c) => [c.symbol, c.status]));
-    expect(status.GOOGL).toBe('rejected');
-    expect(status.NVDA).toBe('rejected');
-    const nvda = k.state.candidates.find((c) => c.symbol === 'NVDA')!;
-    expect(nvda.rejections[0]!.reason).toMatch(/3% limit/);
-    const googl = k.state.candidates.find((c) => c.symbol === 'GOOGL')!;
-    expect(googl.rejections.some((r) => r.by === 'budget' && /free capital/.test(r.reason))).toBe(true);
+describe('cross-checks and negotiation between agents 2, 1 and 3 (integration)', () => {
+  it('a proposal that fails is answered with a new one, re-checked by both agents, and passes', async () => {
+    const { k, report, events } = await run();
+    const neg = k.state.negotiation;
 
-    // The verdicts travelled as events from the two checking agents, and only the latest candidate version counts.
-    const rej = events.filter((e) => e.type === 'candidate.rejected');
-    expect(rej.some((e) => e.payload.by === 'budget')).toBe(true);
-    expect(rej.some((e) => e.payload.by === 'brokers')).toBe(true);
-    expect(k.state.rejections.every((r) => r.version === k.state.candidatesVersion)).toBe(true);
-    expect(report.rejections.length).toBe(k.state.rejections.length);
+    // Round 0 (fixture: allowance ≈ 186.16 USD per position): GOOGL too big for the budget; at the only offerable
+    // broker (Raiffeisen, licensed in Serbia, min 10 EUR) every ~180 USD position costs more than 3%.
+    const r0 = neg.steps[0]!;
+    expect(r0.kind).toBe('initial');
+    expect(r0.proposals.map((p) => p.symbol)).toEqual(['NVDA', 'GOOGL', 'JNJ']);
+    expect(r0.rejections.filter((r) => r.by === 'budget').map((r) => r.symbol)).toEqual(['GOOGL']);
+    expect(r0.rejections.filter((r) => r.by === 'brokers').map((r) => r.symbol).sort()).toEqual(['GOOGL', 'JNJ', 'NVDA']);
+    expect(r0.rejections.find((r) => r.symbol === 'NVDA')!.reason).toMatch(/^Kod brokera Raiffeisen banka a\.d\. Beograd trošak je .* iznad granice od 3%\.$/);
+
+    // Round 1: agent 2 answers with a larger amount (one position, the whole 50%-of-free-capital budget).
+    const r1 = neg.steps[1]!;
+    expect(r1).toMatchObject({ round: 1, kind: 'larger_amount' });
+    expect(r1.proposals.map((p) => `${p.symbol} ${p.qty.value} = ${p.amount.value}`)).toEqual(['JNJ 3 = 553.86']);
+    expect(r1.rejections).toEqual([]);
+    expect(neg.outcome).toMatchObject({ result: 'passed', symbols: ['JNJ'] });
+
+    // The new proposal travelled as Mozaik events and was checked again by agents 1 and 3 (same candidates.ready).
+    const order = events.filter((e) => /^candidate|^candidates\./.test(e.type)).map((e) => e.type);
+    const revised = order.indexOf('candidates.revised');
+    expect(revised).toBeGreaterThan(order.indexOf('candidate.rejected'));
+    expect(order.slice(revised)).toEqual(['candidates.revised', 'candidates.ready', 'candidates.settled']);
+    expect(k.state.candidateCosts.find((c) => c.symbol === 'JNJ')!.cost.costPct.value).toBeLessThanOrEqual(3);
+
+    // Agent 5 starts only after the negotiation is settled and shows the passing candidate.
+    const settledAt = events.findIndex((e) => e.type === 'candidates.settled');
+    const judgeAt = events.findIndex((e) => e.type === 'agent.started' && e.payload.agent === 'judge');
+    expect(judgeAt).toBeGreaterThan(settledAt);
+    expect(report.cards[2]!.headline).toMatch(/^JNJ: Raiffeisen banka a\.d\. Beograd, trošak/);
+    expect(report.negotiation!.steps).toHaveLength(2);
   });
 
-  it('with the default broker list (XTB 0.5%) nothing is rejected for cost; budget verdicts still apply', async () => {
-    const data = fixtureData();
-    const k = createKasica({ logDir: null, data });
+  it('when nothing passes both checks, that is the result — shown and explained, thresholds unchanged', async () => {
+    // Scenario: the licensed broker's minimum commission is 100 EUR (test data only), so no purchase that fits
+    // the budget can cost 3% or less.
+    const base = fixtureData();
+    const data = {
+      ...base,
+      brokers: base.brokers.map((b) => (b.id === 'raiffeisen' ? { ...b, commission: { ...b.commission, minimum: { ...b.commission.minimum, value: 100 } } } : b)),
+    };
+    const { k, report, events } = await run(data);
+    expect(k.state.negotiation.outcome!.result).toBe('none');
+    expect(k.state.negotiation.outcome!.explanation).toMatch(/^Nijedan predlog ne prolazi oba uslova: kod brokera Raiffeisen banka a\.d\. Beograd trošak pada na 3% tek od kupovine od .* USD, a budžet ovog meseca dozvoljava najviše .* USD/);
+    expect(k.state.candidates.filter((c) => c.status === 'proposed')).toEqual([]);
+    expect(events.some((e) => e.type === 'candidates.settled' && e.payload.result === 'none')).toBe(true);
+    expect(report.cards[1]!.headline).toMatch(/Nijedna zelena akcija nije prošla/);
+    expect(report.cards[2]!.headline).toBe('Nijedna kupovina ne prolazi proveru troškova kod brokera sa dozvolom u Srbiji.');
+    expect(report.cards[2]!.details[0]).toMatchObject({ label: 'Zašto' });
+  });
+
+  it(`never more than ${MAX_ROUNDS} counter-proposals; a tried candidate is not proposed again (other candidate)`, async () => {
+    const { k } = await run();
+    expect(k.state.negotiation.steps.length).toBeLessThanOrEqual(MAX_ROUNDS + 1);
+    const cands = analyseAll(fixtureData().market);
+    const free = k.state.budget!.projectedFreeCapital;
+    const first = counterProposal(cands, new Set(['NVDA', 'GOOGL', 'JNJ']), new Set(), free, TEST_FX, fixtureData().brokers)!;
+    expect(first).toMatchObject({ kind: 'larger_amount', symbol: 'JNJ' });
+    const second = counterProposal(cands, new Set(['NVDA', 'GOOGL', 'JNJ']), new Set(['JNJ']), free, TEST_FX, fixtureData().brokers);
+    if (second) {
+      expect(second.symbol).not.toBe('JNJ');
+      expect(second.broker.cost.costPct.value).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('reasons are in English when the interface is English', async () => {
+    const k = createKasica({ logDir: null, data: fixtureData() });
+    k.state.settings.lang = 'en';
     await k.requestReport();
-    expect(k.state.rejections.filter((r) => r.by === 'brokers')).toEqual([]);
-    expect(k.state.rejections.filter((r) => r.by === 'budget').map((r) => r.symbol)).toEqual(['GOOGL']);
-    expect(k.state.candidates.filter((c) => c.status === 'proposed').map((c) => c.symbol).sort()).toEqual(['JNJ', 'NVDA']);
+    const reasons = k.state.negotiation.steps.flatMap((s) => s.rejections.map((r) => r.reason));
+    expect(reasons.length).toBeGreaterThan(0);
+    for (const r of reasons) expect(r).toMatch(/^(At |Position )/);
   });
 });

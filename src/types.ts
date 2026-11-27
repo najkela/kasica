@@ -98,9 +98,21 @@ export type CandidateCost = {
   brokerName: string;
   licensedInSerbia: boolean;
   cost: TradeCost;
-  /** Cheapest broker licensed in Serbia with published fees, when the cheapest overall is not licensed. */
-  licensedAlternative?: { brokerId: string; brokerName: string; cost: TradeCost };
+  /** Cheapest broker NOT licensed in Serbia (shown for reference only; never part of the decision). */
+  unlicensedReference?: { brokerId: string; brokerName: string; cost: TradeCost };
 };
+
+// ---------- Negotiation (agents 2 ↔ 1 and 3) ----------
+export type ProposalLine = { symbol: string; qty: Sourced<number>; amount: Sourced<number> };
+export type NegotiationStep = {
+  round: number;
+  version: number;
+  kind: 'initial' | 'larger_amount' | 'other_candidate';
+  proposals: ProposalLine[];
+  rejections: Rejection[];
+};
+export type NegotiationOutcome = { result: 'passed' | 'none'; symbols: string[]; explanation: string };
+export type Negotiation = { steps: NegotiationStep[]; outcome?: NegotiationOutcome };
 
 // ---------- Agent 4 ----------
 export type PositionPL = {
@@ -154,6 +166,7 @@ export type Report = {
   removedUnsourced: string[];
   missingAgents: SpecialistKey[];
   rejections: Rejection[];
+  negotiation?: Negotiation;
   createdAt: string;
 };
 

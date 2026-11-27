@@ -19,7 +19,7 @@ describe('agent 5: report', () => {
     }
     expect(r.cards[0]!.headline).toMatch(/^Ostalo vam je 113\.750 RSD slobodnog kapitala; prekoračili ste plan za: Zabava \(\+31,8%\)/);
     expect(r.cards[1]!.headline).toMatch(/zelena na Kasica indikatoru/);
-    expect(r.cards[2]!.headline).toMatch(/najjeftinije je kod XTB .*nema dozvolu u Srbiji/);
+    expect(r.cards[2]!.headline).toMatch(/^JNJ: Raiffeisen banka a\.d\. Beograd, trošak .* za kupovinu od .* USD/);
     expect(r.cards[3]!.headline).toMatch(/^Vaše investicije su u (plusu|minusu)/);
     expect(r.cards[4]!.headline).toBe('Ovo je vaš izveštaj — kako mogu da pomognem?');
     expect(r.missingAgents).toEqual([]);
@@ -266,11 +266,11 @@ describe('review regressions', () => {
     expect(r.cards).toHaveLength(5);
   });
 
-  it('candidates: one submission + one resize = version 2', async () => {
+  it('candidates: one submission + one resize + one counter-proposal = version 3', async () => {
     const k = createKasica({ logDir: null, data });
     await k.requestReport();
     const tool = k.ctx.api.resolveParticipant(k.ctx.ids.opportunities!) as unknown as { getTools(): { name: string }[] };
     expect(tool.getTools().some((t) => t.name === 'submit_candidates')).toBe(true);
-    expect(k.state.candidatesVersion).toBe(2);
+    expect(k.state.candidatesVersion).toBe(3);
   });
 });

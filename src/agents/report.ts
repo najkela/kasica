@@ -17,12 +17,11 @@ const T = {
       over ? `Ostalo vam je ${left} slobodnog kapitala; prekoračili ste plan za: ${over} — prilagodite plan.` : `Ostalo vam je ${left} slobodnog kapitala; sve kategorije su u planu.`,
     opp: (s: string | undefined) =>
       s ? `${s} je zelena na Kasica indikatoru — proverite da li vas zanima. ${DATA_NOT_ADVICE.sr}` : `Nijedna zelena akcija nije prošla proveru budžeta i troškova. ${DATA_NOT_ADVICE.sr}`,
-    broker: (s: string, b: string, price: string, cost: string, pct: string) => `${s} možete kupiti kod brokera ${b}, po ceni ${price}, uz troškove ${cost} (${pct}%).`,
-    brokerUnlicensed: (s: string, b: string, price: string, cost: string, pct: string, alt?: { name: string; cost: string; pct: string; partial: boolean }) =>
-      `${s} (cena ${price}): najjeftinije je kod ${b} — ${cost} (${pct}%), ali ${b} nema dozvolu u Srbiji. ` +
-      (alt
-        ? `Najjeftiniji licencirani broker sa proverenom tarifom je ${alt.name}: ${alt.cost} (${alt.pct}%${alt.partial ? ', samo provizija — konverzija nije objavljena' : ''}).`
-        : 'Nijedan licencirani broker nema objavljenu tarifu za ovu kupovinu.'),
+    broker: (s: string, b: string, amount: string, cost: string, pct: string) => `${s}: ${b}, trošak ${cost} (${pct}%) za kupovinu od ${amount}`,
+    brokerNoneLicensed: 'Nijedna kupovina ne prolazi proveru troškova kod brokera sa dozvolom u Srbiji.',
+    negotiation: { initial: 'predlog', larger_amount: 'novi predlog — veći iznos', other_candidate: 'novi predlog — drugi kandidat' },
+    round: 'Krug', rejectedBy: 'odbio', shares: 'kom.', outcome: 'Ishod pregovora', why: 'Zašto',
+    agentName: { budget: 'Budžet', brokers: 'Brokeri' },
     partial: ' (samo provizija — konverzija nije objavljena)',
     brokerNone: 'Nema predloga za kupovinu, pa nema ni izbora brokera.',
     portfolio: (up: boolean, pct: string, amt: string) => `Vaše investicije su ${up ? 'u plusu' : 'u minusu'} ${pct}% i ${amt}.`,
@@ -37,12 +36,11 @@ const T = {
       over ? `You have ${left} of free capital left; you overspent on: ${over} — adjust your plan.` : `You have ${left} of free capital left; all categories are within plan.`,
     opp: (s: string | undefined) =>
       s ? `${s} shows green on the Kasica indicator — check whether it interests you. ${DATA_NOT_ADVICE.en}` : `No green stock passed the budget and cost checks. ${DATA_NOT_ADVICE.en}`,
-    broker: (s: string, b: string, price: string, cost: string, pct: string) => `You can buy ${s} at ${b}, at ${price}, with costs of ${cost} (${pct}%).`,
-    brokerUnlicensed: (s: string, b: string, price: string, cost: string, pct: string, alt?: { name: string; cost: string; pct: string; partial: boolean }) =>
-      `${s} (price ${price}): the cheapest is ${b} — ${cost} (${pct}%), but ${b} is not licensed in Serbia. ` +
-      (alt
-        ? `The cheapest broker licensed in Serbia with a verified tariff is ${alt.name}: ${alt.cost} (${alt.pct}%${alt.partial ? ', commission only — FX conversion not published' : ''}).`
-        : 'No licensed broker publishes a tariff for this purchase.'),
+    broker: (s: string, b: string, amount: string, cost: string, pct: string) => `${s}: ${b}, cost ${cost} (${pct}%) for a ${amount} purchase`,
+    brokerNoneLicensed: 'No purchase passes the cost check at brokers licensed in Serbia.',
+    negotiation: { initial: 'proposal', larger_amount: 'new proposal — larger amount', other_candidate: 'new proposal — another candidate' },
+    round: 'Round', rejectedBy: 'rejected by', shares: 'sh.', outcome: 'Negotiation outcome', why: 'Why',
+    agentName: { budget: 'Budget', brokers: 'Brokers' },
     partial: ' (commission only — FX conversion not published)',
     brokerNone: 'No purchase is proposed, so there is no broker choice.',
     portfolio: (up: boolean, pct: string, amt: string) => `Your investments are ${up ? 'up' : 'down'} ${pct}% and ${amt}.`,
@@ -152,6 +150,15 @@ export function buildDraft(ctx: KasicaContext, missing: SpecialistKey[]): Draft 
       if (why) d.push(textLine(`${c.symbol} — ${lang === 'sr' ? 'obrazloženje' : 'reasoning'}`, why));
       return d;
     });
+    // Negotiation between agents 2, 1 and 3: proposal → rejection with reason → new proposal → outcome.
+    const neg: DetailLine[] = [];
+    const f = (x: number) => fmt(x, lang);
+    for (const st of s.negotiation.steps) {
+      neg.push(textLine(`${t.round} ${st.round} — ${t.negotiation[st.kind]}`, st.proposals.map((p) => `${p.symbol} ${f(p.qty.value)} ${t.shares} = ${f(p.amount.value)} USD`).join('; ') || '—'));
+      for (const r of st.rejections) neg.push(textLine(`${t.round} ${st.round} — ${t.rejectedBy} ${t.agentName[r.by]}: ${r.symbol}`, r.reason));
+    }
+    if (s.negotiation.outcome) neg.push(textLine(t.outcome, s.negotiation.outcome.explanation));
+    details.unshift(...neg);
     details.push(textLine(lang === 'sr' ? 'Napomena o indikatoru' : 'Indicator note', s.candidates[0]!.indicator.note));
     oppCard = card('opportunities', t.opp(proposed.map((c) => c.symbol).join(', ') || undefined), details);
   } else oppCard = card('opportunities', t.missing('opportunities'), [], true);
@@ -166,33 +173,26 @@ export function buildDraft(ctx: KasicaContext, missing: SpecialistKey[]): Draft 
     let headline: string = t.brokerNone;
     if (top && cc) {
       const price = invest(top.lastClose);
+      const amount = invest(cc.cost.tradeAmount);
       const cost = invest(cc.cost.cost);
-      const pct = fmt(cc.cost.costPct.value, lang);
-      const alt = cc.licensedAlternative;
-      headline = cc.licensedInSerbia
-        ? t.broker(top.symbol, cc.brokerName, money(price, investCurrency, lang), money(cost, investCurrency, lang), pct) + (cc.cost.fxFeeNotPublished ? t.partial : '')
-        : t.brokerUnlicensed(
-            top.symbol,
-            cc.brokerName,
-            money(price, investCurrency, lang),
-            money(cost, investCurrency, lang),
-            pct,
-            alt
-              ? { name: alt.brokerName, cost: money(invest(alt.cost.cost), investCurrency, lang), pct: fmt(alt.cost.costPct.value, lang), partial: Boolean(alt.cost.fxFeeNotPublished) }
-              : undefined,
-          );
+      headline =
+        t.broker(top.symbol, cc.brokerName, money(amount, investCurrency, lang), money(cost, investCurrency, lang), fmt(cc.cost.costPct.value, lang)) +
+        (cc.cost.fxFeeNotPublished ? t.partial : '') +
+        '.';
       details.push(
         line(`${top.symbol} — ${sr ? 'cena' : 'price'}`, price, investCurrency),
-        line(`${top.symbol} — ${sr ? 'iznos kupovine' : 'trade amount'}`, invest(cc.cost.tradeAmount), investCurrency),
-        line(`${cc.brokerName} — ${sr ? 'ukupni trošak (najjeftiniji)' : 'total cost (cheapest)'}`, cost, investCurrency),
+        line(`${top.symbol} — ${sr ? 'iznos kupovine' : 'trade amount'}`, amount, investCurrency),
+        line(`${cc.brokerName} — ${sr ? 'ukupni trošak (broker sa dozvolom u Srbiji)' : 'total cost (broker licensed in Serbia)'}`, cost, investCurrency),
         line(`${cc.brokerName} — ${sr ? 'trošak kao % kupovine' : 'cost as % of trade'}`, cc.cost.costPct, '%'),
       );
-      if (alt) {
-        details.push(
-          line(`${alt.brokerName} — ${sr ? 'najjeftiniji licenciran u Srbiji, ukupni trošak' : 'cheapest licensed in Serbia, total cost'}`, invest(alt.cost.cost), investCurrency),
-          line(`${alt.brokerName} — ${sr ? 'trošak kao % kupovine' : 'cost as % of trade'}`, alt.cost.costPct, '%'),
-        );
+      const ref = cc.unlicensedReference;
+      if (ref) {
+        const label = sr ? 'bez dozvole u Srbiji, samo za poređenje (ne ulazi u odluku)' : 'not licensed in Serbia, for comparison only (not part of the decision)';
+        details.push(line(`${ref.brokerName} — ${label}`, invest(ref.cost.cost), investCurrency), line(`${ref.brokerName} — %`, ref.cost.costPct, '%'));
       }
+    } else if (s.negotiation.outcome?.result === 'none') {
+      headline = t.brokerNoneLicensed;
+      details.push(textLine(t.why, s.negotiation.outcome.explanation));
     }
     for (const b of s.brokerAnalysis) {
       details.push(line(`${b.name} — ${sr ? 'dozvola u Srbiji' : 'licensed in Serbia'}`, b.licensedInSerbia));
@@ -278,6 +278,7 @@ export function finalizeReport(ctx: KasicaContext, reportId: string, missing: Sp
     removedUnsourced: removed,
     missingAgents: missing,
     rejections: [...ctx.state.rejections],
+    negotiation: ctx.state.negotiation,
     createdAt: new Date().toISOString(),
   };
 }

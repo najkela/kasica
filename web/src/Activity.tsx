@@ -5,6 +5,15 @@ import type { Strings } from './App';
 type Key = 'budget' | 'opportunities' | 'brokers' | 'portfolio' | 'judge';
 type Lane = { status: 'idle' | 'working' | 'done' | 'error' | 'missing'; start?: number; end?: number; tool?: string; tools: number };
 type Row = { at: number; who: string; type: string; detail?: string };
+type NegRow = {
+  at: number;
+  kind: 'proposal' | 'rejected' | 'revised' | 'outcome';
+  who?: string;
+  text: string;
+  ok?: boolean;
+  round?: number;
+  proposals?: { symbol: string; qty: number; amount: number }[];
+};
 type Marker = { lane: Key; at: number; kind: 'ready' | 'reject'; label: string; symbols?: string[]; version?: number };
 
 const KEYS: Key[] = ['budget', 'opportunities', 'brokers', 'portfolio', 'judge'];
@@ -25,6 +34,8 @@ export function useActivity() {
   const [lanes, setLanes] = useState<Record<Key, Lane>>(emptyLanes);
   const [rows, setRows] = useState<Row[]>([]);
   const [markers, setMarkers] = useState<Marker[]>([]);
+  const [neg, setNeg] = useState<NegRow[]>([]);
+  const [sizedVersions] = useState(() => new Set<number>());
   const [t0, setT0] = useState<number | null>(null);
 
   const onEvent = useCallback((e: AgentEvent) => {
@@ -36,7 +47,19 @@ export function useActivity() {
       setLanes(emptyLanes());
       setRows([]);
       setMarkers([]);
+      setNeg([]);
+      sizedVersions.clear();
     }
+    // Negotiation between agents 2, 1 and 3 (only proposals sized for the budget take part).
+    if (e.type === 'candidates.ready' && p.sizedForBudget) {
+      sizedVersions.add(p.version);
+      setNeg((n) => [...n, { at, kind: 'proposal', who: 'opportunities', text: '', round: p.round ?? 0, proposals: p.proposals ?? [] }]);
+    }
+    if (e.type === 'candidate.rejected' && sizedVersions.has(p.version)) {
+      setNeg((n) => [...n, { at, kind: 'rejected', who: p.by === 'brokers' ? 'brokers' : 'budget', text: `${p.symbol}: ${p.reason ?? ''}` }]);
+    }
+    if (e.type === 'candidates.revised') setNeg((n) => [...n, { at, kind: 'revised', who: 'opportunities', text: p.reason ?? p.symbol }]);
+    if (e.type === 'candidates.settled') setNeg((n) => [...n, { at, kind: 'outcome', who: 'opportunities', text: p.explanation ?? '', ok: p.result === 'passed' }]);
     setLanes((prev) => {
       const next = { ...prev };
       const upd = (k: Key, patch: Partial<Lane>) => (next[k] = { ...next[k], ...patch });
@@ -71,7 +94,7 @@ export function useActivity() {
     }
   }, []);
 
-  return { lanes, rows, markers, t0, onEvent };
+  return { lanes, rows, markers, neg, t0, onEvent };
 }
 
 /** Rejections published at (almost) the same moment share one marker: "✕ TSLA, JNJ (v2)". */
@@ -97,8 +120,10 @@ function niceStep(span: number): number {
 }
 const fmtMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(ms % 1000 === 0 ? 0 : 1)} s` : `${ms} ms`);
 
+const num = (x: number) => x.toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'sr-Latn-RS', { maximumFractionDigits: 2 });
+
 export function Activity({ state, t }: { state: ReturnType<typeof useActivity>; t: Strings }) {
-  const { lanes, rows, markers, t0 } = state;
+  const { lanes, rows, markers, neg, t0 } = state;
   const [now, setNow] = useState(Date.now());
   const running = KEYS.some((k) => lanes[k].status === 'working');
   useEffect(() => {
@@ -206,6 +231,25 @@ export function Activity({ state, t }: { state: ReturnType<typeof useActivity>; 
           <i className="lg wait-lg" /> {t.waitsForFour}
         </span>
       </div>
+      {neg.length > 0 && (
+        <div className="negotiation">
+          <h3>{t.negotiation.title}</h3>
+          <ol>
+            {neg.map((r, i) => (
+              <li key={i} className={`neg-${r.kind}${r.ok === false ? ' neg-none' : ''}`}>
+                <span className="neg-kind">{t.negotiation[r.kind]}</span>
+                <span className="neg-who">{t.agents[(r.who ?? 'judge') as Key]}</span>
+                <span className="neg-text">
+                  {r.kind === 'proposal'
+                    ? `${t.negotiation.round} ${r.round}: ${(r.proposals ?? []).map((x) => `${x.symbol} ${num(x.qty)} ${t.negotiation.shares} = ${num(x.amount)} USD`).join('; ') || '—'}`
+                    : r.text}
+                </span>
+                <span className="muted mono">+{t0 ? Math.max(0, r.at - t0) : 0} ms</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       <details className="event-log">
         <summary>
           {t.eventLog} ({rows.length})

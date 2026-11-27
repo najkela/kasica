@@ -90,13 +90,15 @@ describe('agent 3 in the runtime', () => {
     expect(k.state.brokerAnalysis!.find((x) => x.id === 'xtb')!.riskyTools.length).toBeGreaterThan(0);
     const sized = k.state.candidates.filter((c) => c.position);
     expect(k.state.candidateCosts.map((c) => c.symbol).sort()).toEqual(sized.map((c) => c.symbol).sort());
-    // XTB is the cheapest but not licensed in Serbia → the licensed alternative travels with it and is in the headline.
-    const cc = k.state.candidateCosts[0]!;
-    expect(cc.brokerId).toBe('xtb');
-    expect(cc.licensedAlternative?.brokerId).toBe('raiffeisen');
+    // The decision uses only brokers licensed in Serbia; XTB (cheaper, not licensed) is a labelled reference only.
+    for (const cc of k.state.candidateCosts) {
+      expect(cc.brokerId).toBe('raiffeisen');
+      expect(cc.licensedInSerbia).toBe(true);
+      expect(cc.unlicensedReference?.brokerId).toBe('xtb');
+    }
     const card = k.state.report!.cards.find((c) => c.id === 'broker')!;
-    expect(card.headline).toMatch(/XTB nema dozvolu u Srbiji/);
-    expect(card.headline).toMatch(/Raiffeisen banka a\.d\. Beograd/);
+    expect(card.headline).not.toMatch(/XTB/);
+    expect(card.details.some((d) => /XTB — bez dozvole u Srbiji, samo za poređenje \(ne ulazi u odluku\)/.test(d.label))).toBe(true);
   });
 });
 

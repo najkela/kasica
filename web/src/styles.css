@@ -166,6 +166,22 @@ button.ghost { background: transparent; }
 .events li { padding: 3px 0; border-bottom: 1px dashed var(--border); }
 .events li.rej { color: var(--error); }
 
+.negotiation { margin-top: 14px; }
+.negotiation h3 { margin: 0 0 6px; font-size: 0.85rem; color: var(--muted); }
+.negotiation ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.negotiation li { display: grid; grid-template-columns: 110px 110px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); font-size: 0.86rem; }
+.neg-kind { font-weight: 700; }
+.neg-who { color: var(--muted); }
+.neg-text { overflow-wrap: anywhere; }
+.neg-rejected { background: var(--error-soft); }
+.neg-rejected .neg-kind { color: var(--error); }
+.neg-revised .neg-kind { color: var(--lane-2); }
+.neg-outcome { background: var(--accent-soft); }
+.neg-outcome .neg-kind { color: var(--accent); }
+.neg-outcome.neg-none { background: var(--warn-soft); }
+.neg-outcome.neg-none .neg-kind { color: var(--warn); }
+@media (max-width: 720px) { .negotiation li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
 /* ---------- report ---------- */
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
 .cards-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }

@@ -200,11 +200,18 @@ export function createJudgeAgent(ctx: KasicaContext): Agent {
       if (!p || !key) return;
       if (key === 'opportunities') {
         p.candidatesSeen = true;
-        // Candidates count as ready once sized against the budget (or if the budget agent failed).
-        if (!payload.sizedForBudget && !p.failed.has('budget')) return;
+        // Candidates count as ready once the negotiation is settled (candidates.settled), or if the budget agent failed.
+        if (!p.failed.has('budget')) return;
       }
       p.ready.add(key);
       check(p.reportId);
+    }),
+    handler(new OnEvent(EV.candidatesSettled), ({ event }) => {
+      const { reportId } = event.payload as { reportId: string };
+      const p = pending.get(reportId);
+      if (!p) return;
+      p.ready.add('opportunities');
+      check(reportId);
     }),
     handler(new OnEvent(EV.agentError), ({ event }) => {
       const { reportId, agent: key } = event.payload as { reportId: string; agent: SpecialistKey };

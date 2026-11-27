@@ -93,13 +93,17 @@ export function budgetRejections(ctx: KasicaContext) {
   const alloc = allocation(budget.projectedFreeCapital, ctx.state.fx, sized.length);
   const { perPosition } = alloc;
   collectNumbers(alloc, ctx.state.reportFacts);
+  const sr = ctx.state.settings.lang === 'sr';
+  const f = (x: number) => fmt(x, sr ? 'sr' : 'en');
   return sized
     .filter((c) => c.position!.amount.value > perPosition.value)
     .map((c) => ({
       reportId,
       symbol: c.symbol,
       by: 'budget' as const,
-      reason: `Position ${c.position!.amount.value} USD (${c.position!.qty.value} × ${c.lastClose.value}) exceeds the ${perPosition.value} USD of free capital available per position.`,
+      reason: sr
+        ? `Pozicija od ${f(c.position!.amount.value)} USD (${f(c.position!.qty.value)} × ${f(c.lastClose.value)}) je veća od ${f(perPosition.value)} USD slobodnog kapitala po poziciji.`
+        : `Position ${f(c.position!.amount.value)} USD (${f(c.position!.qty.value)} × ${f(c.lastClose.value)}) exceeds the ${f(perPosition.value)} USD of free capital available per position.`,
     }));
 }
 
