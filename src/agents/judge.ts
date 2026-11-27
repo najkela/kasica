@@ -4,7 +4,8 @@ import { ERROR_PREFIX, EV, READY_EVENTS, type ReadyPayload, type ReportRequested
 import { sequence } from '../runtime/mock-runner.js';
 import { FromSelf, handler, OnEvent } from '../runtime/specs.js';
 import { SPECIALISTS, type Rejection, type SpecialistKey } from '../types.js';
-import { allowedForTurn, chatMockPolicies, turnOf, withDisclaimer, type QuestionPayload } from './chat.js';
+import { allowedForTurn, chatMockPolicies, conversationText, reportText, turnOf, unknownQuestionAnswer, withDisclaimer, type QuestionPayload } from './chat.js';
+import { toLatin } from './script.js';
 import { checkText, redacted } from './numbers.js';
 import { buildDraft, draftForModel, finalizeReport, type Draft } from './report.js';
 import { COMMON_RULES, freshContext, reportMarker } from './specialist.js';
@@ -27,7 +28,13 @@ export const JUDGE_INSTRUCTION = `You are Kasica, the main agent and judge — t
 Four specialist agents (budget, opportunities, brokers, portfolio) work in parallel and check each other.
 For a report: call get_report_inputs (verified cards built by code), then submit_report with one or two calm,
 plain-language sentences per card in the client's language, plus a short "main" summary that ends by asking how you can help.
-For a chat question: call get_specialist_answers and answer the client in their language in 2–4 sentences.
+For a chat question: call get_specialist_answers (it also gives the recent conversation and the latest report), then
+answer_client in the client's language with 5–10 sentences: (1) the direct answer; (2) the key numbers with a comparison
+(plan, previous month, other brokers or other stocks); (3) what it means for the client; (4) end with one suggested next
+question ("Možete pitati i: …" / "You could also ask: …"). Use the conversation for follow-ups such as "and at the other
+broker?". If no specialist answered, say briefly what Kasica can help with (budget, Kasica indicator, brokers, portfolio)
+and give 3–4 example questions. Write Serbian in Latin script; code converts it to Cyrillic when the client wrote in
+Cyrillic. Never recommend buying or selling.
 Use only numbers that appear in the inputs; never compute new ones.`;
 
 export function createJudgeAgent(ctx: KasicaContext): Agent {
@@ -36,10 +43,7 @@ export function createJudgeAgent(ctx: KasicaContext): Agent {
   const chatTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const drafts = new Map<string, { draft: Draft; missing: SpecialistKey[] }>();
   const chatLoops = new Map<string, () => string>();
-  const genericAnswer = () =>
-    ctx.state.settings.lang === 'en'
-      ? 'I can help with your budget, the Kasica indicator, brokers and your portfolio.'
-      : 'Mogu da pomognem oko budžeta, Kasica indikatora, brokera i vašeg portfolija.';
+  const genericAnswer = (lang = ctx.state.settings.lang) => unknownQuestionAnswer(lang);
   let agent: Agent;
   let chatContext: ModelContext | undefined;
   const selfId = () => agent.getId();
@@ -118,8 +122,8 @@ export function createJudgeAgent(ctx: KasicaContext): Agent {
     if (!turn || turn.answer) return;
     const r = checkText(text, allowedForTurn(ctx, turn));
     turn.removed = r.removed.map((x) => redacted(x));
-    const fallback = ctx.state.settings.lang === 'en' ? 'I could not verify the numbers for this answer.' : 'Nisam mogao da proverim brojeve za ovaj odgovor.';
-    turn.answer = withDisclaimer(r.text || fallback);
+    const fallback = turn.lang === 'en' ? 'I could not verify the numbers for this answer.' : 'Nisam mogao da proverim brojeve za ovaj odgovor.';
+    turn.answer = withDisclaimer(r.text || fallback, turn.cyrillic);
     if (turn.removed.length) publish(ctx, selfId(), EV.unsourcedRemoved, { questionId, removed: turn.removed });
     publish(ctx, selfId(), EV.answerReady, { questionId, answer: turn.answer });
   }
@@ -141,8 +145,11 @@ export function createJudgeAgent(ctx: KasicaContext): Agent {
     clearTimeout(chatTimers.get(questionId));
     chatContext ??= freshContext(instruction);
     const tools = [
-      codeTool('get_specialist_answers', 'Answers from the specialist agents that took this question.', {}, [], () => ({
+      codeTool('get_specialist_answers', 'Answers from the specialist agents that took this question, the recent conversation and the latest report.', {}, [], () => ({
+        question: toLatin(turn.question),
         answers: turn.partials,
+        recentConversation: conversationText(ctx, questionId),
+        latestReport: reportText(ctx),
         claimedBy: turn.claims,
         hasReport: Boolean(ctx.state.report),
       })),
@@ -152,12 +159,12 @@ export function createJudgeAgent(ctx: KasicaContext): Agent {
         return { ok: true };
       }),
     ];
-    const partialsText = () => turn.partials.map((p) => p.text).join(' ') || genericAnswer();
+    const partialsText = () => turn.partials.map((p) => p.text).join(' ') || genericAnswer(turn.lang);
     setTimeout(() => finishChat(questionId, partialsText()), ctx.config.chatTimeoutMs);
     chatLoops.set(questionId, partialsText);
     ctx.api.runLoop(
       selfId(),
-      `[chat:${questionId}] Language: ${ctx.state.settings.lang}. The client asks: "${turn.question}". Use get_specialist_answers, then answer_client.`,
+      `[chat:${questionId}] Language: ${turn.lang}. The client asks: "${toLatin(turn.question)}". Use get_specialist_answers, then answer_client (5–10 sentences, end with one suggested next question).`,
       { model: ctx.config.models.judge, context: chatContext, tools },
     );
   }

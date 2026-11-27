@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/data/load.js';
 import { DISCLAIMER } from '../src/disclaimer.js';
 import { createKasica } from '../src/runtime/kasica.js';
+import { splitSentences } from '../src/agents/numbers.js';
 import { checkText } from '../src/agents/numbers.js';
 import { fixtureData } from './fixture-data.js';
 
@@ -126,9 +127,29 @@ describe('agent 5: chat (question.asked → specialists react by domain)', () =>
     await k.requestReport();
     const a = await k.ask('Koliko mogu da uštedim do kraja meseca?');
     expect(k.state.chat[0]!.claims).toEqual(['budget']);
-    expect(a).toContain('Projektovani slobodan kapital do kraja meseca je 113.750 RSD.');
+    expect(a).toContain('Do kraja meseca trebalo bi da vam ostane oko 113.750 RSD slobodnog kapitala.');
     expect(a).toContain(DISCLAIMER.sr);
     expect(a).toContain(DISCLAIMER.en);
+    // 5–10 sentences: answer, numbers with comparisons (plan, previous month), meaning, one suggested next question.
+    const body = a.split('\n\n')[0]!;
+    const sentences = splitSentences(body);
+    expect(sentences.length).toBeGreaterThanOrEqual(5);
+    expect(sentences.length).toBeLessThanOrEqual(10);
+    expect(body).toMatch(/plan je/);
+    expect(body).toMatch(/u istim danima prošlog meseca bila je 29\.817 RSD/);
+    expect(body).toMatch(/Možete pitati i:/);
+    expect(k.state.chat[0]!.removed).toEqual([]);
+  });
+
+  it('remembers the conversation: "a koliko kod drugog brokera?" reuses the amount and lists the other brokers', async () => {
+    const k = createKasica({ logDir: null, data });
+    await k.requestReport();
+    await k.ask('Koji broker je najjeftiniji za 300 USD?');
+    const a = await k.ask('A koliko kod drugog?');
+    expect(k.state.chat[1]!.claims).toEqual(['brokers']); // follow-up with no domain word → previous specialist takes it
+    expect(a).toMatch(/Za kupovinu od 300 USD/);
+    expect(a).toMatch(/Najjeftiniji licencirani broker sa objavljenom tarifom je Raiffeisen banka a\.d\. Beograd/);
+    expect(k.state.chat[1]!.removed).toEqual([]);
   });
 
   it('a broker question with an amount goes to the brokers agent; a mixed question to two agents', async () => {
@@ -136,6 +157,7 @@ describe('agent 5: chat (question.asked → specialists react by domain)', () =>
     const a = await k.ask('Koji broker je najjeftiniji za 300 USD?');
     expect(k.state.chat[0]!.claims).toEqual(['brokers']);
     expect(a).toMatch(/Za kupovinu od 300 USD najjeftiniji je XTB: 1,5 USD \(0,5%\)/);
+    expect(a).toMatch(/XTB nema dozvolu u Srbiji/);
     await k.ask('Kakav je moj portfolio i koliko trošim na hranu?');
     expect([...k.state.chat[1]!.claims].sort()).toEqual(['budget', 'portfolio']);
   });
@@ -144,7 +166,36 @@ describe('agent 5: chat (question.asked → specialists react by domain)', () =>
     const k = createKasica({ logDir: null, data });
     const a = await k.ask('Zdravo!');
     expect(k.state.chat[0]!.claims).toEqual([]);
-    expect(a).toMatch(/Mogu da pomognem/);
+    expect(a).toMatch(/evo u čemu mogu da pomognem/);
+    expect(a).toMatch(/Na primer: „Koliko mogu da uštedim do kraja meseca\?”/);
+    expect(k.state.chat[0]!.removed).toEqual([]);
+  });
+
+  it('a question in Cyrillic is recognised and answered in Cyrillic; names, tickers and currencies stay Latin', async () => {
+    const k = createKasica({ logDir: null, data });
+    const a = await k.ask('Који брокер је најјефтинији за 300 USD?');
+    expect(k.state.chat[0]!.claims).toEqual(['brokers']);
+    expect(a).toMatch(/За куповину од 300 USD најјефтинији је XTB: 1,5 USD/);
+    expect(a).toMatch(/Raiffeisen banka a\.d\. Beograd/);
+    expect(a).toContain('Ово није финансијски савет.');
+    expect(a).toContain(DISCLAIMER.en);
+    const b = await k.ask('Колико могу да уштедим до краја месеца?');
+    expect(k.state.chat[1]!.claims).toEqual(['budget']);
+    expect(b).toMatch(/^До краја месеца требало би да вам остане око 113\.750 RSD слободног капитала\./);
+    const c = await k.ask('Како стоји мој портфолио и колико трошим на храну?');
+    expect([...k.state.chat[2]!.claims].sort()).toEqual(['budget', 'portfolio']);
+    expect(splitSentences(c.split('\n\n')[0]!).length).toBeLessThanOrEqual(10);
+    // Serbian text is all Cyrillic; only names, tickers and currency codes (KO, USD, RSD) stay Latin.
+    expect(c.split('\n\n')[0]).not.toMatch(/[a-zčćšžđ]{3,}/);
+  });
+
+  it('an English question gets an English answer even when the app language is Serbian', async () => {
+    const k = createKasica({ logDir: null, data });
+    const a = await k.ask('How much can I save by the end of the month?');
+    expect(k.state.chat[0]!.lang).toBe('en');
+    expect(k.state.chat[0]!.claims).toEqual(['budget']);
+    expect(a).toMatch(/^By the end of the month you should have about 113,750 RSD of free capital\./);
+    expect(a).toMatch(/You could also ask:/);
   });
 
   it('an invented number in a chat answer is removed', async () => {

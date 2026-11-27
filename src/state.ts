@@ -8,6 +8,10 @@ import type {
 export type ChatTurn = {
   questionId: string;
   question: string;
+  /** Detected from the question (falls back to the app setting). */
+  lang: 'sr' | 'en';
+  /** The client wrote in Cyrillic → the answer is written back in Cyrillic. */
+  cyrillic: boolean;
   claims: string[];
   partials: { agent: string; text: string }[];
   /** Numbers returned by tools while answering (allowed in the answer). */

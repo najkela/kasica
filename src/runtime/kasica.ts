@@ -1,3 +1,4 @@
+import { detectQuestionLang } from '../agents/script.js';
 import { randomUUID } from 'node:crypto';
 import { join as joinPath } from 'node:path';
 import { createHuman, defineRuntime, SemanticEvent, type InferenceRunner } from '@mozaik-ai/core';
@@ -133,10 +134,11 @@ export function createKasica(opts: KasicaOptions = {}) {
   /** Publishes `question.asked`; specialists pick it up by domain, agent 5 answers. Returns the answer and its turn. */
   function askDetailed(question: string) {
     const questionId = randomUUID();
-    const turn: ChatTurn = { questionId, question, claims: [], partials: [], facts: new Set(), removed: [], askedAt: new Date().toISOString() };
+    const { lang, cyrillic } = detectQuestionLang(question, state.settings.lang);
+    const turn: ChatTurn = { questionId, question, lang, cyrillic, claims: [], partials: [], facts: new Set(), removed: [], askedAt: new Date().toISOString() };
     state.chat.push(turn);
     const p = new Promise<string>((resolve) => answerWaiters.set(questionId, resolve));
-    api.sendEvent(SemanticEvent.create(EV.questionAsked, client.getId(), { questionId, question, lang: state.settings.lang }), client.getId());
+    api.sendEvent(SemanticEvent.create(EV.questionAsked, client.getId(), { questionId, question, lang, cyrillic }), client.getId());
     return p.then((answer) => ({ answer, turn }));
   }
   const ask = (question: string) => askDetailed(question).then((r) => r.answer);
