@@ -46,6 +46,7 @@ cp .env.example .env
 # OPENAI_API_KEY=<your DeepSeek key>
 # OPENAI_BASE_URL=https://api.deepseek.com
 npm run demo:live           # one live report + one chat question; prints token usage and a rough cost
+npm run demo:live -- --ask="Koji broker je najjeftiniji za 300 USD?" --ask="A koliko kod drugog?"   # your own questions, in order
 npm start -- --mode=live    # web app against DeepSeek
 ```
 
@@ -53,7 +54,8 @@ npm start -- --mode=live    # web app against DeepSeek
   `OpenAIChatCompletions` endpoint.
 - Cost guards: `MAX_LLM_CALLS` (default 60 per process; the next call is refused and the agent reports an error
   instead of crashing), `demo:live` refuses a 6th run on the same day, and the server goes live only with the explicit
-  `--mode=live` flag. One live report + one chat question ≈ 37 calls, ~110k input / ~7k output tokens (≈ $0.05).
+  `--mode=live` flag. One live report + one chat question ≈ 37 calls, ~110k input / ~7k output tokens (≈ $0.05); a report + five
+  questions ≈ 56 calls, ~181k / ~12k tokens (≈ $0.08).
 - **Market data (optional):** `ALPHAVANTAGE_API_KEY` in `.env`, then `npm run fetch:market`. It is the only code that
   calls Alpha Vantage (free tier: 25 requests/day). It waits 13 s between calls, writes `data/market-snapshot/` and
   refuses to run twice on the same day. The committed snapshot already works; you do not need a key.
@@ -64,7 +66,7 @@ npm start -- --mode=live    # web app against DeepSeek
 |---|------|-------|------------------|
 | 1 | Budget | Budget & savings | "You have 113,750 RSD of free capital left; you overspent on: Entertainment (+31.8%) — adjust your plan." |
 | 2 | Opportunities | Investment opportunities | "KO shows green on the Kasica indicator — check whether it interests you. Data analysis, not investment advice." |
-| 3 | Broker | Brokers & risk | "You can buy KO at XTB, at 95.88 USD, with costs of 0.48 USD (0.5%)." |
+| 3 | Broker | Brokers & risk | "KO (price 95.88 USD): the cheapest is XTB — 0.48 USD (0.5%), but XTB is not licensed in Serbia. The cheapest broker licensed in Serbia with a verified tariff is Raiffeisen banka a.d. Beograd: 10.96 USD (11.43%, commission only — FX conversion not published)." |
 | 4 | Portfolio | Portfolio | "Your investments are up 29.18% and 675.64 USD." |
 | 5 | Kasica | Main agent & judge | "This is your report — how can I help?" |
 
@@ -138,6 +140,17 @@ English keywords) whether the question is its business, claims it (`question.cla
 (`answer.partial`). Agent 5 waits for the agents that claimed it and writes the reply (`answer.ready`). There is no
 routing switch; adding an agent adds a domain.
 
+- **Useful answers.** 5–10 sentences: the direct answer, the numbers with a comparison (plan, previous month, other
+  brokers or stocks), what it means for the client, and one suggested next question. No investment advice; every
+  number still goes through the number check.
+- **Memory.** Kasica sees the last three questions and answers and the latest report. A follow-up with no domain word
+  ("A koliko kod drugog?", "What about the other one?") goes to the agents that answered the previous question, and
+  the amount from that question is reused.
+- **Latin, Cyrillic, English.** A Cyrillic question is transliterated (including љ, њ, џ, ђ, ћ, ч, ш, ж) before the
+  agents look at it, and the answer comes back in Cyrillic; broker names, tickers and currency codes stay in Latin.
+  An English question gets an English answer.
+- **Anything else** ("Kakvo je vreme sutra?") gets a short explanation of what Kasica can do, with example questions.
+
 ## Care with financial data
 
 - **Numbers come from code.** Every number shown is a `Sourced<T> = { value, source, asOf }` computed by a tool.
@@ -195,12 +208,13 @@ closed form for a linear ramp.
 
 ```bash
 npm run typecheck   # TypeScript strict
-npm test            # 79 vitest tests, offline (mock inference, fixture market data)
+npm test            # 90 vitest tests, offline (mock inference, fixture market data)
 ```
 
 They cover every tool (budget, indicator, market stats, broker costs, P/L in USD/RSD/EUR), statement determinism and
 the ≥15% spread between months, the concurrency proof, both cross-checks, the judge (timeout, exactly 5 cards, an
-injected unsourced number and an invented number being removed), chat routing, the `MAX_LLM_CALLS` guard, and the web
+injected unsourced number and an invented number being removed), chat routing, follow-ups, Cyrillic and English
+questions, the `MAX_LLM_CALLS` guard, and the web
 server (`/` → 200, `POST /api/report` → 5 cards, SSE events, data files).
 
 ## Commands
