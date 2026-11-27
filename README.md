@@ -18,6 +18,8 @@ Black Friday AI Hackathon, finance track.
 Node.js **22.12+** (tested on Node 26):
 
 ```bash
+git clone https://github.com/najkela/kasica.git && cd kasica
+
 npm ci
 npm run build
 npm start            # → http://localhost:5174  (mock mode: offline, deterministic, free)
@@ -30,7 +32,7 @@ Then press **Izveštaj**. Other ways to run it:
 | `npm run start:replay` | Playback of a **real recorded DeepSeek run** (`data/replay/`), no key needed; the page says "Snimak live pokretanja" |
 | `npm run demo:mock` | The same report in the terminal, with an agent activity chart |
 | `npm run dev` | Web app with hot reload (mock) |
-| `npm test` | 107 offline tests |
+| `npm test` | 117 offline tests |
 | `npm start -- --mode=live` | Real DeepSeek run (needs `.env`, see [Live mode](#live-mode-deepseek-optional)) |
 
 ## How the agents work in parallel
@@ -94,7 +96,8 @@ npm start -- --mode=live    # web app against DeepSeek
 request headers) to `data/replay/`. `npm run start:replay` plays the newest recording with the recorded order and
 timing; the page shows **"Snimak live pokretanja"** with the date and models, and only the recorded questions can be
 asked. The committed recording is from 2026-11-27 (deepseek-v4-flash + deepseek-v4-pro, 61 calls, report + 5
-questions) and has not been edited.
+questions). Its events and agent texts are as recorded; afterwards only one data-source label was renamed
+(to "Kasica demo data").
 
 ## What the five cards say
 
@@ -214,7 +217,7 @@ closed form for a linear ramp.
 
 ```bash
 npm run typecheck   # TypeScript strict
-npm test            # 107 vitest tests, offline (mock inference, fixture market data)
+npm test            # 117 vitest tests, offline (mock inference, fixture market data)
 ```
 
 They cover every tool (budget, indicator, market stats, broker costs, P/L in USD/RSD/EUR), statement determinism and
