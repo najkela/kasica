@@ -1,7 +1,7 @@
 # Kasica — five AI agents for your personal finances, on Mozaik
 
-**What it is.** A personal-finance assistant for a person in Serbia who earns in dinars and wants to start investing
-carefully. Press **Izveštaj / Report**: four AI agents (budget, stock opportunities, brokers, portfolio) work **at the
+**What it is.** A personal-finance assistant that can be adapted to its user. This example is set up for a synthetic
+demo client who lives and works in Serbia, earns in dinars and wants to start investing carefully. Press **Izveštaj / Report**: four AI agents (budget, stock opportunities, brokers, portfolio) work **at the
 same time** on one shared state, check each other's proposals, and a fifth agent turns the result into five cards and
 answers questions in chat (Latin, Cyrillic or English). Every number comes from code and shows its source and date.
 Kasica never trades or moves money. Built on [Mozaik](https://docs.jigjoy.ai) (`@mozaik-ai/core`) for the JigJoy
@@ -12,6 +12,19 @@ Black Friday AI Hackathon, finance track.
 ![Kasica: free capital, the five-lane agent timeline and the report cards](docs/screenshot.png)
 
 > **Not financial advice.** Synthetic and public data only. / **Ovo nije finansijski savet.**
+
+## Adapting it to another user
+
+The client is data, not code. Edit these files in [`data/`](data/) and run `npm run gen:statement` to rebuild the
+synthetic statement:
+
+- `avatar.json` — salary, opening balance, fixed costs and the monthly plan; `prices.json` — unit prices
+- `portfolio.json` — positions (purchases can also be added in the app)
+- `brokers.json`, `fx.json` — brokers available to the user and exchange rates, each with its source and date
+
+Interface language and currencies are settings in the app. Current limits: the five spending categories, the supported
+currencies (RSD, EUR, USD), the broker licensing rule (Serbia) and the 12 tracked US stocks are set in code; another
+country or category set needs code changes. The committed replay recording belongs to the demo client.
 
 ## Run it — 3 commands, no keys
 
