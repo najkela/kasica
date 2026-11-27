@@ -101,6 +101,16 @@ describe('web server (mock mode)', () => {
     await fetch(`${base}/api/settings`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: 'sr', livingCurrency: 'RSD', investCurrency: 'USD' }) });
   });
 
+  it('invalid JSON → 400 with a short message, no stack trace', async () => {
+    for (const path of ['/api/chat', '/api/portfolio', '/api/settings']) {
+      const res = await fetch(`${base}${path}`, { method: path === '/api/settings' ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"question": oops' });
+      expect(res.status, path).toBe(400);
+      const text = await res.text();
+      expect(JSON.parse(text)).toEqual({ error: 'invalid JSON' });
+      expect(text).not.toMatch(/at |node_modules|SyntaxError/);
+    }
+  });
+
   it('POST /api/chat answers through the agents', async () => {
     const res = await fetch(`${base}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'Kakav je moj portfolio?' }) });
     const body = await res.json();

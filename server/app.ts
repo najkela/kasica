@@ -184,6 +184,16 @@ export function createApp(k: Kasica, opts: AppOptions): Express {
     });
   });
 
+  // Bad request bodies get a short message, never a stack trace.
+  app.use((err: unknown, _req: Request, res: Response, next: (e?: unknown) => void) => {
+    if (res.headersSent) return next(err);
+    const e = err as { type?: string; status?: number };
+    if (e?.type === 'entity.parse.failed') return void res.status(400).json({ error: 'invalid JSON' });
+    if (e?.type === 'entity.too.large') return void res.status(413).json({ error: 'request too large' });
+    if (e?.status && e.status >= 400 && e.status < 500) return void res.status(e.status).json({ error: 'bad request' });
+    res.status(500).json({ error: 'internal error' });
+  });
+
   const dir = opts.staticDir ? resolve(opts.staticDir) : undefined;
   if (opts.devMiddleware) {
     app.use(opts.devMiddleware);

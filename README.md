@@ -1,43 +1,63 @@
 # Kasica — five AI agents for your personal finances, on Mozaik
 
-**Kasica** ("piggy bank" in Serbian) is a personal-finance assistant for an ordinary person in Serbia who earns and
-spends in dinars and wants to start investing carefully. One press of **Izveštaj / Report** and four specialist AI
-agents work **at the same time** on one shared state: one checks the budget, one scans 12 US stocks with the team's
-own *Kasica indicator*, one compares four brokers, one values the portfolio. They check each other's findings, and a
-fifth, main agent turns everything into five short cards and answers questions in chat. Every number on screen comes
-from code, shows its source and date, and the app never trades or moves money.
-
-Built for the **JigJoy Black Friday AI Hackathon** (finance track) on the [Mozaik](https://docs.jigjoy.ai) runtime
-(`@mozaik-ai/core`), with DeepSeek as the model.
+**What it is.** A personal-finance assistant for a person in Serbia who earns in dinars and wants to start investing
+carefully. Press **Izveštaj / Report**: four AI agents (budget, stock opportunities, brokers, portfolio) work **at the
+same time** on one shared state, check each other's proposals, and a fifth agent turns the result into five cards and
+answers questions in chat (Latin, Cyrillic or English). Every number comes from code and shows its source and date.
+Kasica never trades or moves money. Built on [Mozaik](https://docs.jigjoy.ai) (`@mozaik-ai/core`) for the JigJoy
+Black Friday AI Hackathon, finance track.
 
 ![Kasica: free capital, the five-lane agent timeline and the report cards](docs/screenshot.png)
 
-> **Not financial advice.** Kasica only reports, using synthetic and public data. It never places orders or moves
-> money. / **Ovo nije finansijski savet.**
+> **Not financial advice.** Synthetic and public data only. / **Ovo nije finansijski savet.**
 
-## Quick start — no keys needed
+## Run it — 3 commands, no keys
 
-Requires **Node.js 22.12 or newer** (tested on Node 26) and npm.
+Node.js **22.12+** (tested on Node 26):
 
 ```bash
 npm ci
-npm run demo:mock   # CLI: 5 report cards, an agent activity chart and the event timeline (about 2 s, offline)
-npm run dev         # web app at http://localhost:5174 (mock mode, hot reload)
+npm run build
+npm start            # → http://localhost:5174  (mock mode: offline, deterministic, free)
 ```
 
-or, for the production build of the web app:
+Then press **Izveštaj**. Other ways to run it:
 
-```bash
-npm run build && npm start   # http://localhost:5174
+| Command | What you get |
+|---------|--------------|
+| `npm run start:replay` | Playback of a **real recorded DeepSeek run** (`data/replay/`), no key needed; the page says "Snimak live pokretanja" |
+| `npm run demo:mock` | The same report in the terminal, with an agent activity chart |
+| `npm run dev` | Web app with hot reload (mock) |
+| `npm test` | 107 offline tests |
+| `npm start -- --mode=live` | Real DeepSeek run (needs `.env`, see [Live mode](#live-mode-deepseek-optional)) |
+
+## How the agents work in parallel
+
+```mermaid
+flowchart LR
+  R([report.requested]) --> A1[1 Budget] & A2[2 Opportunities] & A3[3 Brokers] & A4[4 Portfolio]
+  A2 -- "candidates.ready (proposal)" --> A1 & A3
+  A1 -- "candidate.rejected (too big for the budget)" --> A2
+  A3 -- "candidate.rejected (cost > 3% at a licensed broker)" --> A2
+  A2 -- "candidates.revised → new proposal (max 2 rounds)" --> A1
+  A2 -- "candidates.settled (passed / nothing passes)" --> J
+  A1 & A3 & A4 -- "*.ready" --> J[5 Kasica: judge]
+  J --> C([report.ready: 5 cards])
 ```
 
-**Mock mode is the default everywhere.** A scripted inference runner (an implementation of Mozaik's
-`InferenceRunner`) returns the same tool calls a model would make, with small random delays, so the full
-multi-agent flow — concurrency, cross-checks, source check, chat — runs offline, deterministically and for free.
+- One `report.requested` event starts agents 1–4 at the same moment; each runs its own Mozaik loop fire-and-forget,
+  so no agent waits for another. They share one `AppState`.
+- **Negotiation over events.** Agent 2 proposes stocks; agents 1 and 3 check every proposal. If nothing passes,
+  agent 2 answers with a new proposal (a larger amount within the existing 50%-of-free-capital rule, or another
+  candidate), which both agents check again — at most 2 rounds. "Nothing passes" is a valid, explained result; no
+  threshold is ever changed to make something pass. Only brokers licensed in Serbia with a published tariff decide;
+  cheaper XTB is shown separately for comparison.
+- Agent 5 starts only when all four results are in and the negotiation is settled, then checks that every number has
+  a source and writes the cards.
+- The activity panel shows five lanes (overlap = parallel work) and the negotiation in order: proposal → rejection
+  with reason → new proposal → outcome. `test/concurrency.test.ts` and `test/crosschecks.test.ts` prove both.
 
-In the web app: press **Izveštaj** and watch the activity timeline, open **Vidi detalje** on any card to see each
-number with its source, switch language (sr/en) and the two currencies (living costs / investments: RSD, USD, EUR),
-ask Kasica a question, add a purchase, and open **Podaci i izvori / Data & sources** to inspect all input data.
+---
 
 ## Live mode (DeepSeek, optional)
 
@@ -60,40 +80,29 @@ npm start -- --mode=live    # web app against DeepSeek
   calls Alpha Vantage (free tier: 25 requests/day). It waits 13 s between calls, writes `data/market-snapshot/` and
   refuses to run twice on the same day. The committed snapshot already works; you do not need a key.
 
+### Replay of a recorded live run
+
+`npm run demo:live -- --record` saves one real run (public events, report, agent texts, chat answers; no keys, no
+request headers) to `data/replay/`. `npm run start:replay` plays the newest recording with the recorded order and
+timing; the page shows **"Snimak live pokretanja"** with the date and models, and only the recorded questions can be
+asked. The committed recording is from 2026-11-27 (deepseek-v4-flash + deepseek-v4-pro, 61 calls, report + 5
+questions) and has not been edited.
+
 ## What the five cards say
 
 | # | Card | Agent | Example headline (mock run) |
 |---|------|-------|------------------|
 | 1 | Budget | Budget & savings | "You have 113,750 RSD of free capital left; you overspent on: Entertainment (+31.8%) — adjust your plan." |
-| 2 | Opportunities | Investment opportunities | "KO shows green on the Kasica indicator — check whether it interests you. Data analysis, not investment advice." |
-| 3 | Broker | Brokers & risk | "KO (price 95.88 USD): the cheapest is XTB — 0.48 USD (0.5%), but XTB is not licensed in Serbia. The cheapest broker licensed in Serbia with a verified tariff is Raiffeisen banka a.d. Beograd: 10.96 USD (11.43%, commission only — FX conversion not published)." |
+| 2 | Opportunities | Investment opportunities | "KO shows green on the Kasica indicator — check whether it interests you. Data analysis, not investment advice." (details: the whole negotiation) |
+| 3 | Broker | Brokers & risk | "KO: Raiffeisen banka a.d. Beograd, cost 10.96 USD (2.29%) for a 479.4 USD purchase (commission only)." |
 | 4 | Portfolio | Portfolio | "Your investments are up 29.18% and 675.64 USD." |
 | 5 | Kasica | Main agent & judge | "This is your report — how can I help?" |
 
-## Architecture
+## Architecture details
 
 All five agents, the client and an observer are Mozaik participants in one runtime (`defineRuntime`). There is no
-central scheduler: each participant reacts to events through its own `SituationSpecification`.
-
-```mermaid
-flowchart LR
-  C([Client]) -- report.requested --> BUS{{Mozaik event bus}}
-  BUS --> A1[Agent 1<br/>Budget & savings]
-  BUS --> A2[Agent 2<br/>Opportunities<br/>Kasica indicator]
-  BUS --> A3[Agent 3<br/>Brokers & risk]
-  BUS --> A4[Agent 4<br/>Portfolio]
-  A1 -- budget.ready --> J
-  A2 -- candidates.ready --> J
-  A3 -- brokers.ready --> J
-  A4 -- portfolio.ready --> J[Agent 5<br/>Kasica: judge & chat]
-  A1 -. "budget.ready → resize" .-> A2
-  A2 -. "candidates.ready → check" .-> A1
-  A2 -. "candidates.ready → check" .-> A3
-  A1 -. candidate.rejected .-> J
-  A3 -. candidate.rejected .-> J
-  J -- report.ready --> C
-  BUS --> O[(Observer<br/>logs/events-*.jsonl<br/>timeline · SSE)]
-```
+central scheduler: every participant reacts to events through its own `SituationSpecification`. The observer writes
+every event to `logs/events-*.jsonl` and feeds the live activity panel over SSE.
 
 ### Shared state
 
@@ -106,32 +115,21 @@ and publishes the matching `*.ready` event. The model only adds text.
 
 ### Checks between agents
 
-- **Budget → Opportunities.** Agent 2 starts without knowing the budget (default 500 USD positions). When
-  `budget.ready` arrives, it resizes every position to its share of 50% of the projected free capital and re-publishes
-  `candidates.ready` with a new version number.
-- **Opportunities → Budget.** On every `candidates.ready`, agent 1 rejects a candidate whose position is larger than
-  the free capital allotted to it → `candidate.rejected { by: "budget", reason, version }`.
-- **Opportunities → Brokers.** Agent 3 finds the cheapest broker for each sized candidate and rejects it if even that
-  costs more than 3% of the position → `candidate.rejected { by: "brokers", … }`.
-- **Judge.** Agent 5 keeps only the verdicts for the latest candidate version, marks those candidates rejected, and
-  only then builds the cards. The web timeline shows each rejection as a red ✕ on the lane of the agent that made it.
+- **Budget → Opportunities.** Agent 2 starts without the budget (default 500 USD positions). On `budget.ready` it
+  resizes every position to its share of 50% of the projected free capital and re-publishes `candidates.ready`.
+- **Opportunities → Budget and Brokers.** On every sized `candidates.ready`, agent 1 rejects a position larger than
+  the free capital allotted to it, and agent 3 rejects one that costs more than 3% even at the cheapest broker that
+  may be offered (licensed in Serbia, sells shares, publishes its tariff) → `candidate.rejected { by, reason, version }`.
+  The reason is written in the interface language. XTB is never part of the decision.
+- **Negotiation.** If nothing passes, agent 2 publishes `candidates.revised` and a new `candidates.ready`; both checks
+  run again; `candidates.settled` ends it (at most 2 counter-proposals). With today's data: TSLA and JNJ are too big
+  for the budget, KO (1 share) costs 11.43% at Raiffeisen → agent 2 proposes KO 5 shares = 479.40 USD → 2.29% → passes.
+- **Judge.** Agent 5 waits for `candidates.settled`, applies the verdicts of the final proposal and shows the whole
+  negotiation in the Opportunities card.
 
-## How the agents run concurrently
-
-- On `report.requested`, each specialist's situation handler calls Mozaik's `runLoop(...)` **fire-and-forget**: it
-  never awaits the loop or `sendMessage`, and no agent waits for another. The four loops run side by side; the order
-  in which they finish is whatever the models take.
-- Agent 5 reacts to the four `*.ready` events. It starts its own loop only when all four are in (candidates only
-  once they are sized for the budget), with a timeout that names the missing agent and an early stop if an agent
-  publishes `agent.error`.
-- Cross-checks are event reactions too: a `candidates.ready` triggers agents 1 and 3 in parallel, a `budget.ready`
-  triggers agent 2's resize. Nothing is a sequential pipeline.
-- **Proof.** `test/concurrency.test.ts` records start and finish times and asserts that all four specialists start
-  before any of them finishes, and that agent 5 starts only after the last `*.ready`. The CLI prints a Gantt chart and
-  the web app draws a live five-lane timeline (one lane per agent, the judge's "waits for all 4" segment, the "all 4
-  ready" line, and rejection markers).
-- Typical live timing with DeepSeek: all four specialists start within 3 ms; they finish at 2.5 s, 4.4 s, 7.9 s and
-  10.3 s; the judge runs from 10.3 s to 16.6 s.
+Recorded live run (DeepSeek, `data/replay/`): the four specialists start within 1 ms of each other and finish at
+3.1 s (portfolio), 4.4 s (opportunities), 6.8 s (brokers) and 12.8 s (budget); the negotiation round right after the
+budget takes 2 ms (it is code); the judge runs from 12.8 s to 21.0 s.
 
 ### Chat
 
@@ -208,7 +206,7 @@ closed form for a linear ramp.
 
 ```bash
 npm run typecheck   # TypeScript strict
-npm test            # 90 vitest tests, offline (mock inference, fixture market data)
+npm test            # 107 vitest tests, offline (mock inference, fixture market data)
 ```
 
 They cover every tool (budget, indicator, market stats, broker costs, P/L in USD/RSD/EUR), statement determinism and
