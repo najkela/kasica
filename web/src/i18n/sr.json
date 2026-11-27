@@ -171,5 +171,7 @@
     "outcome": "Ishod",
     "round": "Krug",
     "shares": "kom."
-  }
+  },
+  "sourceFormula": "Formula",
+  "sourceData": "Podaci (tehnički zapis)"
 }

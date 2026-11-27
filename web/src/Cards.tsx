@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Lang, Report } from './api';
 import type { Strings } from './App';
+import { SourceTag } from './SourceTag';
 
 type Card = Report['cards'][number];
 
@@ -73,12 +74,7 @@ export function Cards({ report, t, lang }: { report: Report; t: Strings; lang: L
                       {d.placeholder && <span className="badge warn">{t.placeholder}</span>}
                     </span>
                   </div>
-                  {typeof d.value === 'number' || d.source ? (
-                    <div className="src">
-                      {t.source}: {d.source ?? t.noSource}
-                      {d.asOf ? ` · ${t.asOf} ${d.asOf}` : ''}
-                    </div>
-                  ) : null}
+                  {typeof d.value === 'number' || d.source ? <SourceTag source={d.source} asOf={d.asOf} lang={lang} t={t} /> : null}
                 </li>
               ))}
             </ul>

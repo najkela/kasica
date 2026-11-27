@@ -2,6 +2,8 @@ import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, type Lang } from './api';
 import type { Strings } from './App';
 import { fmtNum, isPlaceholder } from './format';
+import { SourceTag } from './SourceTag';
+import { describeSource } from './sources';
 
 type S<T = number> = { value: T; source: string; asOf: string; sourceUrl?: string | null };
 type Avatar = {
@@ -75,20 +77,8 @@ function Kinds({ kinds, t }: { kinds: Kind[]; t: Strings }) {
   );
 }
 
-function Src({ s, t }: { s: { source: string; asOf: string; sourceUrl?: string | null }; t: Strings }) {
-  return (
-    <span className="src">
-      {s.source} · {t.asOf} {s.asOf}
-      {s.sourceUrl && (
-        <>
-          {' · '}
-          <a href={s.sourceUrl} target="_blank" rel="noreferrer">
-            {new URL(s.sourceUrl).hostname}
-          </a>
-        </>
-      )}
-    </span>
-  );
+function Src({ s, t, lang }: { s: { source: string; asOf: string; sourceUrl?: string | null }; t: Strings; lang: Lang }) {
+  return <SourceTag source={s.source} asOf={s.asOf} url={s.sourceUrl} lang={lang} t={t} />;
 }
 
 function Val({ s, lang, t, unit, digits = 2 }: { s: S<number | boolean | null>; lang: Lang; t: Strings; unit?: string; digits?: number }) {
@@ -331,8 +321,8 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                     {x.direction === 'in' ? '+' : '−'}
                     {fmtNum(x.amount.value, lang, 0)}
                   </td>
-                  <td className="src">
-                    {x.priceSource}
+                  <td className="src" title={x.priceSource}>
+                    {describeSource(x.priceSource, undefined, lang).short}
                   </td>
                 </tr>
               ))}
@@ -352,7 +342,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                   <Val s={d.avatar.monthlyNetSalary} lang={lang} t={t} unit="RSD" />
                 </td>
                 <td>
-                  <Src s={d.avatar.monthlyNetSalary} t={t} />
+                  <Src s={d.avatar.monthlyNetSalary} t={t} lang={lang} />
                 </td>
               </tr>
               {d.avatar.fixedCosts.map((f) => (
@@ -367,7 +357,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                     <Val s={f.amount} lang={lang} t={t} unit="RSD" />
                   </td>
                   <td>
-                    <Src s={f.amount} t={t} />
+                    <Src s={f.amount} t={t} lang={lang} />
                   </td>
                 </tr>
               ))}
@@ -380,7 +370,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                     <Val s={p.plan} lang={lang} t={t} unit="RSD" />
                   </td>
                   <td>
-                    <Src s={p.plan} t={t} />
+                    <Src s={p.plan} t={t} lang={lang} />
                   </td>
                 </tr>
               ))}
@@ -415,7 +405,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                         <Val s={p.price} lang={lang} t={t} />
                       </td>
                       <td>
-                        <Src s={p.price} t={t} />
+                        <Src s={p.price} t={t} lang={lang} />
                       </td>
                     </tr>
                   ))}
@@ -438,7 +428,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                     <Val s={d.fx[c]} lang={lang} t={t} unit="RSD" digits={4} />
                   </td>
                   <td>
-                    <Src s={d.fx[c]} t={t} />
+                    <Src s={d.fx[c]} t={t} lang={lang} />
                   </td>
                 </tr>
               ))}
@@ -459,17 +449,17 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                 <dt>{t.data.licensed}</dt>
                 <dd>
                   <Val s={b.licensedInSerbia} lang={lang} t={t} />
-                  <Src s={b.licensedInSerbia} t={t} />
+                  <Src s={b.licensedInSerbia} t={t} lang={lang} />
                 </dd>
                 <dt>{t.data.fund}</dt>
                 <dd>
                   <Val s={b.investorProtectionFund} lang={lang} t={t} />
-                  <Src s={b.investorProtectionFund} t={t} />
+                  <Src s={b.investorProtectionFund} t={t} lang={lang} />
                 </dd>
                 <dt>{t.data.shareTrading}</dt>
                 <dd>
                   <Val s={b.offersShareTrading} lang={lang} t={t} />
-                  <Src s={b.offersShareTrading} t={t} />
+                  <Src s={b.offersShareTrading} t={t} lang={lang} />
                 </dd>
                 <dt>{t.data.commission}</dt>
                 <dd>
@@ -482,18 +472,18 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                       )}
                       <Val s={b.commission.percent} lang={lang} t={t} unit="%" /> · {t.data.minimum}{' '}
                       <Val s={b.commission.minimum} lang={lang} t={t} unit={b.commission.currency} />
-                      <Src s={b.commission.percent} t={t} />
+                      <Src s={b.commission.percent} t={t} lang={lang} />
                     </>
                   ) : b.maxCommission ? (
                     <>
                       {t.data.unknown}. {t.data.maxOnly}: {t.data.upTo} <Val s={b.maxCommission.percent} lang={lang} t={t} unit="%" /> · {t.data.minimum}{' '}
                       <Val s={b.maxCommission.minimum} lang={lang} t={t} unit={b.maxCommission.currency} />
-                      <Src s={b.maxCommission.percent} t={t} />
+                      <Src s={b.maxCommission.percent} t={t} lang={lang} />
                     </>
                   ) : (
                     <>
                       <Val s={b.commission.percent} lang={lang} t={t} />
-                      <Src s={b.commission.percent} t={t} />
+                      <Src s={b.commission.percent} t={t} lang={lang} />
                     </>
                   )}
                 </dd>
@@ -507,12 +497,12 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                       ({t.data.maxOnly.toLowerCase()}: {t.data.upTo} <Val s={b.maxCustodyPct} lang={lang} t={t} unit="%" />)
                     </>
                   )}
-                  <Src s={b.custodyAnnualPct} t={t} />
+                  <Src s={b.custodyAnnualPct} t={t} lang={lang} />
                 </dd>
                 <dt>{t.data.fxFee}</dt>
                 <dd>
                   <Val s={b.fxConversionPct} lang={lang} t={t} unit="%" />
-                  <Src s={b.fxConversionPct} t={t} />
+                  <Src s={b.fxConversionPct} t={t} lang={lang} />
                 </dd>
                 <dt>{t.data.tariff}</dt>
                 <dd>
@@ -551,7 +541,9 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                   <td className="r">{fmtNum(p.qty.value, lang)}</td>
                   <td className="r">{fmtNum(p.buyPrice.value, lang)}</td>
                   <td>{p.buyDate}</td>
-                  <td className="src">{p.buyPrice.source}</td>
+                  <td>
+                    <Src s={p.buyPrice} t={t} lang={lang} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -593,7 +585,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
             </tbody>
           </table>
         </div>
-        {d.market[0] && <p className="src">{d.market[0].source}</p>}
+        {d.market[0] && <SourceTag source={d.market[0].source} asOf={d.meta?.fetchedOn} lang={lang} t={t} />}
       </Section>
     </div>
   );

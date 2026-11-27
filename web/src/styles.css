@@ -236,6 +236,17 @@ button.ghost { background: transparent; }
 .details .src, .src { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 2px; word-break: break-word; }
 .disclaimer { font-size: 0.82rem; color: var(--muted); }
 
+.src-tag { display: block; margin-top: 2px; }
+.src-tag summary { cursor: pointer; list-style: none; color: var(--muted); font-size: 0.78rem; }
+.src-tag summary::-webkit-details-marker { display: none; }
+.src-tag summary::before { content: 'ⓘ '; }
+.src-tag[open] summary { color: var(--text); }
+.src-full { margin: 4px 0 2px; padding: 8px 10px; border-left: 2px solid var(--border); background: var(--surface-2); border-radius: 6px; font-size: 0.75rem; color: var(--muted); }
+.src-full ul { margin: 2px 0 4px; padding-left: 16px; }
+.details .src-full li, .src-full li { border: none; padding: 1px 0; background: none; }
+.src-full code { font-size: 0.72rem; white-space: normal; }
+.src-k { font-weight: 700; }
+
 /* ---------- data page ---------- */
 .data-page { display: flex; flex-direction: column; gap: 18px; }
 .data-intro p { max-width: 900px; }

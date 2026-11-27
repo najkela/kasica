@@ -171,5 +171,7 @@
     "outcome": "Outcome",
     "round": "Round",
     "shares": "sh."
-  }
+  },
+  "sourceFormula": "Formula",
+  "sourceData": "Data (technical record)"
 }
