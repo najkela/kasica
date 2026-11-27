@@ -1,5 +1,5 @@
 {
-  "note": "Unit prices in RSD. Target source: Republički zavod za statistiku (RZS) average retail prices. All values are illustrative placeholders, not verified.",
+  "note": "Unit prices in RSD. Synthetic demo prices for the fictional client, written by the team; not official statistics.",
   "currency": "RSD",
   "products": {
     "chicken_breast": {
@@ -7,7 +7,7 @@
       "unit": "kg",
       "price": {
         "value": 890,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -16,7 +16,7 @@
       "unit": "pack",
       "price": {
         "value": 260,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -25,7 +25,7 @@
       "unit": "kg",
       "price": {
         "value": 330,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -34,7 +34,7 @@
       "unit": "kg",
       "price": {
         "value": 250,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -43,7 +43,7 @@
       "unit": "cup",
       "price": {
         "value": 240,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -52,7 +52,7 @@
       "unit": "pack",
       "price": {
         "value": 190,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -61,7 +61,7 @@
       "unit": "kg",
       "price": {
         "value": 420,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -70,7 +70,7 @@
       "unit": "kg",
       "price": {
         "value": 210,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -79,7 +79,7 @@
       "unit": "can",
       "price": {
         "value": 260,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -88,7 +88,7 @@
       "unit": "l",
       "price": {
         "value": 1350,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -97,7 +97,7 @@
       "unit": "kg",
       "price": {
         "value": 4300,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -106,7 +106,7 @@
       "unit": "kg",
       "price": {
         "value": 5600,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     }
@@ -117,7 +117,7 @@
       "unit": "month",
       "price": {
         "value": 4500,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -126,7 +126,7 @@
       "unit": "pc",
       "price": {
         "value": 350,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -135,7 +135,7 @@
       "unit": "session",
       "price": {
         "value": 2500,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -144,7 +144,7 @@
       "unit": "basket",
       "price": {
         "value": 1100,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -153,7 +153,7 @@
       "unit": "ticket",
       "price": {
         "value": 650,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -162,7 +162,7 @@
       "unit": "visit",
       "price": {
         "value": 2400,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -171,7 +171,7 @@
       "unit": "ticket",
       "price": {
         "value": 4200,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -180,7 +180,7 @@
       "unit": "visit",
       "price": {
         "value": 1300,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -189,7 +189,7 @@
       "unit": "ride",
       "price": {
         "value": 90,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -198,7 +198,7 @@
       "unit": "ride",
       "price": {
         "value": 750,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -207,7 +207,7 @@
       "unit": "fill",
       "price": {
         "value": 3200,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -216,7 +216,7 @@
       "unit": "job",
       "price": {
         "value": 19500,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     },
@@ -225,7 +225,7 @@
       "unit": "trip",
       "price": {
         "value": 16800,
-        "source": "PLACEHOLDER — illustrative value, not verified",
+        "source": "Synthetic demo price (fictional client)",
         "asOf": "2026-11-01"
       }
     }

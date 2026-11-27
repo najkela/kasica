@@ -1,66 +1,76 @@
 import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/data/load.js';
-import { cheapestBroker, cheapestProtected, costsAtAllBrokers, custodyMonthly, exceedsCostLimit, tradeCost } from '../src/tools/brokers.js';
+import { cheapestBroker, cheapestLicensed, costsAtAllBrokers, exceedsCostLimit, hasPublishedFees, tradeCost } from '../src/tools/brokers.js';
 import { createKasica } from '../src/runtime/kasica.js';
-import { isPlaceholderSource } from '../src/types.js';
+import { fixtureData } from './fixture-data.js';
 
 const data = loadData({ market: 'fixture' });
-const fx = data.fx; // USD 101.85, EUR 117.18 RSD (placeholders)
+const fx = data.fx; // NBS middle rate 26.11.2026: USD 107.3093, EUR 117.6432 RSD
 const usd = (value: number) => ({ value, source: 'test', asOf: '2026-11-20' });
 const b = (id: string) => data.brokers.find((x) => x.id === id)!;
-const EUR_IN_USD = 117.18 / 101.85;
+const EUR_IN_USD = 117.6432 / 107.3093;
 
-describe('agent 3: trade cost per broker rule', () => {
-  it('Raiffeisen mTrader: 0.35%, min 9 EUR, FX 0.5% — minimum applies to 1,000 USD', () => {
-    const c = tradeCost(b('raiffeisen'), usd(1000), 'USD', fx);
-    expect(c.commission.value).toBeCloseTo(9 * EUR_IN_USD, 2); // 10.35 > 3.50
-    expect(c.fxFee.value).toBe(5);
-    expect(c.cost.cost.value).toBeCloseTo(15.35, 2);
-    expect(c.cost.costPct.value).toBeCloseTo(1.54, 2);
+describe('agent 3: trade cost from published tariffs', () => {
+  it('Raiffeisen (tariff from 14.07.2026, US market): 0.50%, min 10 EUR; FX fee not published → commission only', () => {
+    const c = tradeCost(b('raiffeisen'), usd(1000), 'USD', fx)!;
+    expect(c.commission.value).toBeCloseTo(10 * EUR_IN_USD, 2); // 10.96 > 5.00
+    expect(c.fxFee.value).toBeNull();
+    expect(c.cost.fxFeeNotPublished).toBe(true);
+    expect(c.cost.cost.value).toBeCloseTo(10.96, 2);
+    expect(c.cost.costPct.value).toBeCloseTo(1.1, 2);
+    expect(c.cost.cost.source).toMatch(/FX conversion fee is not published/);
   });
 
-  it('percentage applies above the minimum: Raiffeisen on 5,000 USD = 17.50 + 25.00', () => {
-    const c = tradeCost(b('raiffeisen'), usd(5000), 'USD', fx);
-    expect(c.commission.value).toBe(17.5);
-    expect(c.cost.cost.value).toBe(42.5);
-    expect(c.cost.costPct.value).toBe(0.85);
-  });
-
-  it('Ilirika on 100 USD: min 8 EUR + 0.4% FX → 9.60%', () => {
-    const c = tradeCost(b('ilirika'), usd(100), 'USD', fx);
-    expect(c.commission.value).toBeCloseTo(8 * EUR_IN_USD, 2); // 9.20
-    expect(c.cost.cost.value).toBeCloseTo(9.6, 2);
-    expect(c.cost.costPct.value).toBeCloseTo(9.6, 2);
-  });
-
-  it('Kapital RS on 500 USD: min 10 EUR (11.51) vs 0.25% (1.25) + 0.4% FX (2.00)', () => {
-    const c = tradeCost(b('kapitalrs'), usd(500), 'USD', fx);
-    expect(c.commission.value).toBeCloseTo(10 * EUR_IN_USD, 2);
-    expect(c.cost.cost.value).toBeCloseTo(13.51, 2);
-  });
-
-  it('XTB: 0% commission, 0.5% FX', () => {
-    const c = tradeCost(b('xtb'), usd(100), 'USD', fx);
-    expect(c.commission.value).toBe(0);
-    expect(c.cost.cost.value).toBe(0.5);
+  it('percentage applies above the minimum: Raiffeisen on 5,000 USD = 25.00', () => {
+    const c = tradeCost(b('raiffeisen'), usd(5000), 'USD', fx)!;
+    expect(c.commission.value).toBe(25);
     expect(c.cost.costPct.value).toBe(0.5);
   });
 
-  it('works in RSD too (minimum converted EUR → RSD)', () => {
-    const c = tradeCost(b('ilirika'), { value: 10_000, source: 't', asOf: 'x' }, 'RSD', fx);
-    expect(c.commission.value).toBeCloseTo(8 * 117.18, 2);
-    expect(c.fxFee.value).toBe(40);
+  it('XTB: commission free up to 100,000 EUR monthly turnover, FX conversion 0.5%', () => {
+    const c = tradeCost(b('xtb'), usd(100), 'USD', fx)!;
+    expect(c.commission.value).toBe(0);
+    expect(c.commission.source).toMatch(/free up to 100000 EUR/);
+    expect(c.cost.cost.value).toBe(0.5);
+    expect(c.cost.costPct.value).toBe(0.5);
+    expect(c.cost.fxFeeNotPublished).toBeUndefined();
   });
 
-  it('cheapest overall vs cheapest licensed + fund member', () => {
-    expect(cheapestBroker(data.brokers, usd(500), 'USD', fx).brokerId).toBe('xtb');
-    expect(cheapestProtected(data.brokers, usd(500), 'USD', fx)!.brokerId).toBe('ilirika');
-    expect(costsAtAllBrokers(data.brokers, usd(500), 'USD', fx)).toHaveLength(4);
+  it('XTB above the free turnover: 0.2% (min 10 EUR) + 0.5% FX on 200,000 USD', () => {
+    const c = tradeCost(b('xtb'), usd(200_000), 'USD', fx)!;
+    expect(c.commission.value).toBe(400);
+    expect(c.cost.cost.value).toBe(1400);
+    expect(c.cost.costPct.value).toBe(0.7);
   });
 
-  it('custody fee converted to USD; costs carry placeholder sources', () => {
-    expect(custodyMonthly(b('raiffeisen'), 'USD', fx).value).toBeCloseTo(2 * EUR_IN_USD, 2);
-    expect(isPlaceholderSource(tradeCost(b('xtb'), usd(100), 'USD', fx).cost.cost.source)).toBe(true);
+  it('works in RSD too (minimum converted EUR → RSD at the NBS rate)', () => {
+    const c = tradeCost(b('raiffeisen'), { value: 10_000, source: 't', asOf: 'x' }, 'RSD', fx)!;
+    expect(c.commission.value).toBeCloseTo(10 * 117.6432, 2);
+  });
+
+  it('no cost for Ilirika (only maximum fees published) or Kapital RS (does not offer share buying)', () => {
+    expect(hasPublishedFees(b('ilirika'))).toBe(false);
+    expect(hasPublishedFees(b('kapitalrs'))).toBe(false);
+    expect(tradeCost(b('ilirika'), usd(500), 'USD', fx)).toBeUndefined();
+    expect(tradeCost(b('kapitalrs'), usd(500), 'USD', fx)).toBeUndefined();
+    expect(costsAtAllBrokers(data.brokers, usd(500), 'USD', fx).map((c) => c.brokerId).sort()).toEqual(['raiffeisen', 'xtb']);
+  });
+
+  it('a fee the source does not publish is null, never 0 or an estimate', () => {
+    expect(b('ilirika').commission.percent.value).toBeNull();
+    expect(b('ilirika').maxCommission!.percent.value).toBe(6);
+    expect(b('raiffeisen').fxConversionPct.value).toBeNull();
+    expect(b('kapitalrs').custodyAnnualPct.value).toBeNull();
+    expect(b('kapitalrs').offersShareTrading.value).toBe(false);
+    expect(b('raiffeisen').custodyAnnualPct).toMatchObject({ value: 0.5, plusVat: true });
+    for (const x of data.brokers) expect(x.commission.percent.source).not.toMatch(/PLACEHOLDER/);
+  });
+
+  it('cheapest overall (XTB, not licensed in Serbia) vs cheapest licensed with a verified tariff (Raiffeisen)', () => {
+    const best = cheapestBroker(data.brokers, usd(500), 'USD', fx)!;
+    expect(best.brokerId).toBe('xtb');
+    expect(best.licensedInSerbia).toBe(false);
+    expect(cheapestLicensed(data.brokers, usd(500), 'USD', fx)!.brokerId).toBe('raiffeisen');
   });
 
   it('3% rule', () => {
@@ -71,13 +81,22 @@ describe('agent 3: trade cost per broker rule', () => {
 
 describe('agent 3 in the runtime', () => {
   it('submits broker analysis with sample costs and computes the cheapest broker per sized candidate', async () => {
-    const k = createKasica({ logDir: null, data });
+    const k = createKasica({ logDir: null, data: fixtureData() });
     await k.requestReport();
     expect(k.state.brokerAnalysis).toHaveLength(4);
-    expect(k.state.brokerAnalysis![0]!.sampleCosts.map((c) => c.tradeAmount.value)).toEqual([100, 500, 1000]);
+    const rb = k.state.brokerAnalysis!.find((x) => x.id === 'raiffeisen')!;
+    expect(rb.sampleCosts.map((c) => c.tradeAmount.value)).toEqual([100, 500, 1000]);
+    expect(k.state.brokerAnalysis!.find((x) => x.id === 'ilirika')!.sampleCosts).toEqual([]);
     expect(k.state.brokerAnalysis!.find((x) => x.id === 'xtb')!.riskyTools.length).toBeGreaterThan(0);
     const sized = k.state.candidates.filter((c) => c.position);
     expect(k.state.candidateCosts.map((c) => c.symbol).sort()).toEqual(sized.map((c) => c.symbol).sort());
+    // XTB is the cheapest but not licensed in Serbia → the licensed alternative travels with it and is in the headline.
+    const cc = k.state.candidateCosts[0]!;
+    expect(cc.brokerId).toBe('xtb');
+    expect(cc.licensedAlternative?.brokerId).toBe('raiffeisen');
+    const card = k.state.report!.cards.find((c) => c.id === 'broker')!;
+    expect(card.headline).toMatch(/XTB nema dozvolu u Srbiji/);
+    expect(card.headline).toMatch(/Raiffeisen banka a\.d\. Beograd/);
   });
 });
 

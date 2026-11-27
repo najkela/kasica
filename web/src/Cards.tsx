@@ -8,10 +8,10 @@ type Card = Report['cards'][number];
 const SOURCE_SECTION: Record<string, string> = { budget: 'statement', opportunities: 'market', broker: 'brokers', portfolio: 'portfolio', main: 'files' };
 const NO: Record<string, string> = { budget: '1', opportunities: '2', broker: '3', portfolio: '4', main: '5' };
 
-function fmtValue(v: Card['details'][number]['value'], lang: Lang): string {
+function fmtValue(v: Card['details'][number]['value'], lang: Lang, t: Strings): string {
   if (typeof v === 'number') return v.toLocaleString(lang === 'sr' ? 'sr-Latn-RS' : 'en-US', { maximumFractionDigits: 4 });
   if (typeof v === 'boolean') return v ? (lang === 'sr' ? 'da' : 'yes') : lang === 'sr' ? 'ne' : 'no';
-  return v === null ? '—' : String(v);
+  return v === null ? t.notPublished : String(v);
 }
 
 export function Cards({ report, t, lang }: { report: Report; t: Strings; lang: Lang }) {
@@ -68,8 +68,8 @@ export function Cards({ report, t, lang }: { report: Report; t: Strings; lang: L
                   <div className="row">
                     <span className="label">{d.label}</span>
                     <span className="value">
-                      {fmtValue(d.value, lang)}
-                      {d.unit ? ` ${d.unit}` : ''}
+                      {fmtValue(d.value, lang, t)}
+                      {d.unit && d.value !== null ? ` ${d.unit}` : ''}
                       {d.placeholder && <span className="badge warn">{t.placeholder}</span>}
                     </span>
                   </div>

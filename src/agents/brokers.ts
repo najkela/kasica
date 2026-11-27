@@ -5,18 +5,20 @@ import { EV, type ReadyPayload } from '../runtime/events.js';
 import { sequence, type MockView } from '../runtime/mock-runner.js';
 import { handler, OnEvent } from '../runtime/specs.js';
 import { MAX_COST_PCT } from '../tools/allocation.js';
-import { brokerFacts, cheapestBroker, costsAtAllBrokers, exceedsCostLimit, SAMPLE_TRADES_USD } from '../tools/brokers.js';
+import { brokerFacts, cheapestBroker, cheapestLicensed, costsAtAllBrokers, exceedsCostLimit, SAMPLE_TRADES_USD, tradeCost } from '../tools/brokers.js';
 import type { BrokerResult, CandidateCost, Rejection } from '../types.js';
 import { collectNumbers } from './numbers.js';
 import { createSpecialist, reportMarker } from './specialist.js';
 import { codeTool } from './tools.js';
 
 export const BROKERS_INSTRUCTION = `You are agent 3 of Kasica: Brokers & risk.
-You compare four brokers available to a client in Serbia using public information only (no legal or tax interpretation):
-regulator, investor-protection-fund membership, commission rule, custody and FX conversion fees, useful tools
-(stop-loss, education) and risky tools (high leverage, frequent-trading incentives).
+You compare four firms a client in Serbia might use, from public information only (no legal or tax interpretation):
+licence in Serbia, regulator, investor-protection-fund membership, published commission, annual custody fee and FX
+conversion fee, useful tools (stop-loss, education) and risky tools (high leverage, frequent-trading incentives).
+A fee that is null was not published by the firm: say "not published", never guess it. Only firms with published fees
+get a computed cost; say why the others do not (feeNote). Annual fees are % per year, not a monthly amount.
 Use list_brokers and trade_cost, then call submit_brokers with one short, neutral comment per broker that
-mentions protection and risks. Fees may be placeholders — say so when they are.`;
+mentions licence, protection and risks.`;
 
 const usd = (value: number) => ({ value, source: 'Kasica sample trade size (USD)', asOf: '2026-11-20' });
 
@@ -24,14 +26,26 @@ export function brokerResults(ctx: KasicaContext, comments: Map<string, string>)
   const { brokers } = ctx.data;
   const fx = ctx.state.fx;
   return brokers.map((b) => {
-    const facts = brokerFacts(b, fx);
+    const facts = brokerFacts(b);
     return {
       id: b.id,
       name: b.name,
       type: b.type,
       regulator: b.regulator,
-      investorProtectionFund: { ...facts.investorProtectionFund, value: facts.investorProtectionFund.value === true },
-      sampleCosts: SAMPLE_TRADES_USD.map((a) => costsAtAllBrokers([b], usd(a), 'USD', fx)[0]!.cost),
+      feeStatus: b.feeStatus,
+      feeNote: b.feeNote,
+      tariff: b.tariff,
+      licensedInSerbia: facts.licensedInSerbia,
+      investorProtectionFund: facts.investorProtectionFund,
+      offersShareTrading: facts.offersShareTrading,
+      commissionPercent: facts.commissionPercent,
+      commissionMinimum: facts.commissionMinimum,
+      custodyAnnualPct: facts.custodyAnnualPct,
+      fxConversionPct: facts.fxConversionPct,
+      sampleCosts: SAMPLE_TRADES_USD.flatMap((a) => {
+        const c = tradeCost(b, usd(a), 'USD', fx);
+        return c ? [c.cost] : [];
+      }),
       usefulTools: b.usefulTools,
       riskyTools: b.riskyTools,
       comment: comments.get(b.id) ?? '',
@@ -46,8 +60,18 @@ export function brokerChecks(ctx: KasicaContext): { costs: CandidateCost[]; reje
   const rejections: Rejection[] = [];
   for (const c of ctx.state.candidates.filter((x) => x.position)) {
     const best = cheapestBroker(ctx.data.brokers, c.position!.amount, 'USD', ctx.state.fx);
+    if (!best) continue;
     collectNumbers(best, ctx.state.reportFacts);
-    costs.push({ symbol: c.symbol, brokerId: best.brokerId, brokerName: best.brokerName, cost: best.cost });
+    const alt = best.licensedInSerbia ? undefined : cheapestLicensed(ctx.data.brokers, c.position!.amount, 'USD', ctx.state.fx);
+    if (alt) collectNumbers(alt, ctx.state.reportFacts);
+    costs.push({
+      symbol: c.symbol,
+      brokerId: best.brokerId,
+      brokerName: best.brokerName,
+      licensedInSerbia: best.licensedInSerbia,
+      cost: best.cost,
+      ...(alt ? { licensedAlternative: { brokerId: alt.brokerId, brokerName: alt.brokerName, cost: alt.cost } } : {}),
+    });
     if (exceedsCostLimit(best.cost.costPct.value)) {
       rejections.push({
         reportId,
@@ -70,17 +94,20 @@ export function createBrokersAgent(ctx: KasicaContext): Agent {
       `${reportMarker(reportId)} Language: ${ctx.state.settings.lang}. Compare the four brokers and submit with submit_brokers.`,
     makeTools: (ctx, reportId, selfId) => [
       codeTool('list_brokers', 'Public facts and fee rules for the four brokers.', {}, [], () => ({
-        brokers: ctx.data.brokers.map((b) => brokerFacts(b, ctx.state.fx)),
+        brokers: ctx.data.brokers.map((b) => brokerFacts(b)),
       })),
       codeTool(
         'trade_cost',
-        'Total cost of one trade of the given amount at each broker, and the cost as % of the trade.',
+        'Total cost of one trade of the given amount at each broker that publishes its fees, and the cost as % of the trade.',
         { amount: { type: 'number', exclusiveMinimum: 0 }, currency: { type: 'string', enum: ['USD', 'EUR', 'RSD'] } },
         ['amount'],
         ({ amount, currency }) => {
           const cur = (currency ?? 'USD') as 'USD' | 'EUR' | 'RSD';
           const a = { value: Number(amount), source: 'requested trade amount', asOf: '2026-11-20' };
-          return { costs: costsAtAllBrokers(ctx.data.brokers, a, cur, ctx.state.fx) };
+          return {
+            costs: costsAtAllBrokers(ctx.data.brokers, a, cur, ctx.state.fx),
+            notComputed: ctx.data.brokers.filter((x) => !tradeCost(x, a, cur, ctx.state.fx)).map((x) => ({ brokerId: x.id, name: x.name, reason: x.feeNote })),
+          };
         },
       ),
       codeTool(
@@ -119,21 +146,27 @@ export const brokersMockPolicy = sequence(
 
 function mockComments(v: MockView) {
   const lang = langOf(v.userMessage);
+  const en = lang === 'en';
   const costs = new Map<string, any>(v.results.trade_cost.costs.map((c: any) => [c.brokerId, c.cost]));
   return v.results.list_brokers.brokers.map((b: any) => {
     const c = costs.get(b.id);
-    const pct = fmt(c.costPct.value, lang);
-    const protectedTxt =
+    const licence = b.licensedInSerbia.value
+      ? en ? 'licensed in Serbia' : 'ima dozvolu u Srbiji'
+      : en ? 'not licensed by the Serbian Securities Commission' : 'nema dozvolu Komisije za HoV u Srbiji';
+    const fund =
       b.investorProtectionFund.value === true
-        ? lang === 'en' ? 'member of the investor protection fund' : 'član Fonda za zaštitu investitora'
+        ? en ? 'member of the investor protection fund' : 'član Fonda za zaštitu investitora'
         : b.investorProtectionFund.value === false
-          ? lang === 'en' ? 'not in the Serbian investor protection fund' : 'nije u srpskom Fondu za zaštitu investitora'
-          : lang === 'en' ? 'fund membership not confirmed yet' : 'članstvo u fondu još nije potvrđeno';
-    const risky = b.riskyTools.length ? (lang === 'en' ? ` Risky tools: ${b.riskyTools.join(', ')}.` : ` Rizični alati: ${b.riskyTools.join(', ')}.`) : '';
-    const text =
-      lang === 'en'
-        ? `${b.regulator}; ${protectedTxt}. A 500 USD trade costs ${pct}% (placeholder fees).${risky}`
-        : `${b.regulator}; ${protectedTxt}. Kupovina od 500 USD košta ${pct}% (privremene naknade).${risky}`;
-    return { brokerId: b.id, text };
+          ? en ? 'not in the Serbian investor protection fund' : 'nije u srpskom Fondu za zaštitu investitora'
+          : en ? 'fund membership not published' : 'članstvo u Fondu nije objavljeno';
+    const cost = c
+      ? en
+        ? `A 500 USD buy costs ${fmt(c.costPct.value, lang)}%${c.fxFeeNotPublished ? ' (commission only; the FX conversion fee is not published)' : ''}.`
+        : `Kupovina od 500 USD košta ${fmt(c.costPct.value, lang)}%${c.fxFeeNotPublished ? ' (samo provizija; naknada za konverziju nije objavljena)' : ''}.`
+      : b.feeStatus === 'max_only'
+        ? en ? 'Only maximum fees are published, so no cost is computed.' : 'Objavljene su samo maksimalne naknade, pa trošak ne računamo.'
+        : en ? 'It does not offer share buying, so no cost is computed.' : 'Ne nudi kupovinu akcija, pa trošak ne računamo.';
+    const risky = b.riskyTools.length ? (en ? ` Risky tools: ${b.riskyTools.join(', ')}.` : ` Rizični alati: ${b.riskyTools.join(', ')}.`) : '';
+    return { brokerId: b.id, text: `${b.regulator}; ${licence}; ${fund}. ${cost}${risky}` };
   });
 }

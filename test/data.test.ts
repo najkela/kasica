@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/data/load.js';
 import { generateFixtureSeries, loadMarket, SYMBOLS, tradingDays } from '../src/data/market.js';
 import { generateStatement, variableSpendByMonth } from '../src/data/statement.js';
-import { FIXTURE_SOURCE, PLACEHOLDER_SOURCE } from '../src/types.js';
+import { FIXTURE_SOURCE } from '../src/types.js';
 
 /** A numeric leaf is sourced if it or one of its ancestors is an object with string `source` and `asOf`. */
 function unsourcedNumbers(node: unknown, path = '$', covered = false): string[] {
@@ -31,10 +31,14 @@ describe('data layer', () => {
     for (const s of SYMBOLS) expect(unsourcedNumbers(generateFixtureSeries(s))).toEqual([]);
   });
 
-  it('placeholders carry the PLACEHOLDER source', () => {
-    expect(data.fx.USD.source).toBe(PLACEHOLDER_SOURCE);
-    expect(data.prices.products.chicken_breast!.price.source).toBe(PLACEHOLDER_SOURCE);
-    expect(data.brokers.every((b) => b.commission.percent.source === PLACEHOLDER_SOURCE)).toBe(true);
+  it('no placeholders: prices are labelled synthetic, FX is the NBS middle rate of 26.11.2026', () => {
+    expect(data.prices.products.chicken_breast!.price.source).toBe('Synthetic demo price (fictional client)');
+    expect(data.fx.EUR).toMatchObject({ value: 117.6432, asOf: '2026-11-26' });
+    expect(data.fx.USD).toMatchObject({ value: 107.3093, asOf: '2026-11-26' });
+    expect(data.fx.USD.source).toMatch(/NBS zvanični srednji kurs 26\.11\.2026/);
+    for (const f of ['avatar', 'prices', 'fx', 'brokers', 'portfolio', 'statement']) {
+      expect(readFileSync(`data/${f}.json`, 'utf8'), f).not.toMatch(/PLACEHOLDER/);
+    }
   });
 
   it('statement generator is deterministic for a seed and differs across seeds', () => {

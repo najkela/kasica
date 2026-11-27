@@ -2,9 +2,8 @@ import { DATA_NOT_ADVICE, DISCLAIMER_BOTH } from '../disclaimer.js';
 import { CATEGORY_LABEL, fmt } from '../format.js';
 import type { KasicaContext } from '../runtime/context.js';
 import { convert, RULE_NUMBERS } from '../tools/allocation.js';
-import { cheapestProtected } from '../tools/brokers.js';
 import {
-  isPlaceholderSource, type CardId, type Currency, type DetailLine, type Lang, type Report, type ReportCard, type Sourced,
+  isFixtureSource, type CardId, type Currency, type DetailLine, type Lang, type Report, type ReportCard, type Sourced,
   type SpecialistKey,
 } from '../types.js';
 import { checkText, collectNumbers, redacted } from './numbers.js';
@@ -13,12 +12,18 @@ const T = {
   sr: {
     titles: { budget: 'Budžet', opportunities: 'Prilike', broker: 'Broker', portfolio: 'Portfolio', main: 'Kasica' },
     missing: (a: string) => `Agent „${a}” nije odgovorio na vreme — ova kartica je prazna.`,
-    placeholder: '⚠ Neki brojevi su privremeni (PLACEHOLDER/FIXTURE) (ilustrativne vrednosti, nisu provereni podaci).',
+    placeholder: '⚠ Tržišni podaci su generisani (FIXTURE) jer nema snimka Alpha Vantage — to nisu stvarne cene.',
     budget: (left: string, over: string | undefined) =>
       over ? `Ostalo vam je ${left} slobodnog kapitala; prekoračili ste plan za: ${over} — prilagodite plan.` : `Ostalo vam je ${left} slobodnog kapitala; sve kategorije su u planu.`,
     opp: (s: string | undefined) =>
       s ? `${s} je zelena na Kasica indikatoru — proverite da li vas zanima. ${DATA_NOT_ADVICE.sr}` : `Nijedna zelena akcija nije prošla proveru budžeta i troškova. ${DATA_NOT_ADVICE.sr}`,
     broker: (s: string, b: string, price: string, cost: string, pct: string) => `${s} možete kupiti kod brokera ${b}, po ceni ${price}, uz troškove ${cost} (${pct}%).`,
+    brokerUnlicensed: (s: string, b: string, price: string, cost: string, pct: string, alt?: { name: string; cost: string; pct: string; partial: boolean }) =>
+      `${s} (cena ${price}): najjeftinije je kod ${b} — ${cost} (${pct}%), ali ${b} nema dozvolu u Srbiji. ` +
+      (alt
+        ? `Najjeftiniji licencirani broker sa proverenom tarifom je ${alt.name}: ${alt.cost} (${alt.pct}%${alt.partial ? ', samo provizija — konverzija nije objavljena' : ''}).`
+        : 'Nijedan licencirani broker nema objavljenu tarifu za ovu kupovinu.'),
+    partial: ' (samo provizija — konverzija nije objavljena)',
     brokerNone: 'Nema predloga za kupovinu, pa nema ni izbora brokera.',
     portfolio: (up: boolean, pct: string, amt: string) => `Vaše investicije su ${up ? 'u plusu' : 'u minusu'} ${pct}% i ${amt}.`,
     main: 'Ovo je vaš izveštaj — kako mogu da pomognem?',
@@ -27,12 +32,18 @@ const T = {
   en: {
     titles: { budget: 'Budget', opportunities: 'Opportunities', broker: 'Broker', portfolio: 'Portfolio', main: 'Kasica' },
     missing: (a: string) => `Agent "${a}" did not answer in time — this card is empty.`,
-    placeholder: '⚠ Some numbers are placeholders (PLACEHOLDER/FIXTURE) (illustrative values, not verified data).',
+    placeholder: '⚠ Market data is generated (FIXTURE) because there is no Alpha Vantage snapshot — these are not real prices.',
     budget: (left: string, over: string | undefined) =>
       over ? `You have ${left} of free capital left; you overspent on: ${over} — adjust your plan.` : `You have ${left} of free capital left; all categories are within plan.`,
     opp: (s: string | undefined) =>
       s ? `${s} shows green on the Kasica indicator — check whether it interests you. ${DATA_NOT_ADVICE.en}` : `No green stock passed the budget and cost checks. ${DATA_NOT_ADVICE.en}`,
     broker: (s: string, b: string, price: string, cost: string, pct: string) => `You can buy ${s} at ${b}, at ${price}, with costs of ${cost} (${pct}%).`,
+    brokerUnlicensed: (s: string, b: string, price: string, cost: string, pct: string, alt?: { name: string; cost: string; pct: string; partial: boolean }) =>
+      `${s} (price ${price}): the cheapest is ${b} — ${cost} (${pct}%), but ${b} is not licensed in Serbia. ` +
+      (alt
+        ? `The cheapest broker licensed in Serbia with a verified tariff is ${alt.name}: ${alt.cost} (${alt.pct}%${alt.partial ? ', commission only — FX conversion not published' : ''}).`
+        : 'No licensed broker publishes a tariff for this purchase.'),
+    partial: ' (commission only — FX conversion not published)',
     brokerNone: 'No purchase is proposed, so there is no broker choice.',
     portfolio: (up: boolean, pct: string, amt: string) => `Your investments are ${up ? 'up' : 'down'} ${pct}% and ${amt}.`,
     main: 'This is your report — how can I help?',
@@ -51,7 +62,7 @@ function line(label: string, s: Sourced<unknown> | undefined, unit?: string): De
     unit,
     source: s.source,
     asOf: s.asOf,
-    placeholder: typeof s.source === 'string' ? isPlaceholderSource(s.source) : false,
+    placeholder: typeof s.source === 'string' ? isFixtureSource(s.source) : false,
   };
 }
 
@@ -148,6 +159,7 @@ export function buildDraft(ctx: KasicaContext, missing: SpecialistKey[]): Draft 
   // 3. Broker
   let brokerCard: ReportCard;
   if (s.brokerAnalysis) {
+    const sr = lang === 'sr';
     const top = proposed[0];
     const cc = top ? s.candidateCosts.find((x) => x.symbol === top.symbol) : undefined;
     const details: DetailLine[] = [];
@@ -155,33 +167,51 @@ export function buildDraft(ctx: KasicaContext, missing: SpecialistKey[]): Draft 
     if (top && cc) {
       const price = invest(top.lastClose);
       const cost = invest(cc.cost.cost);
-      headline = t.broker(top.symbol, cc.brokerName, money(price, investCurrency, lang), money(cost, investCurrency, lang), fmt(cc.cost.costPct.value, lang));
+      const pct = fmt(cc.cost.costPct.value, lang);
+      const alt = cc.licensedAlternative;
+      headline = cc.licensedInSerbia
+        ? t.broker(top.symbol, cc.brokerName, money(price, investCurrency, lang), money(cost, investCurrency, lang), pct) + (cc.cost.fxFeeNotPublished ? t.partial : '')
+        : t.brokerUnlicensed(
+            top.symbol,
+            cc.brokerName,
+            money(price, investCurrency, lang),
+            money(cost, investCurrency, lang),
+            pct,
+            alt
+              ? { name: alt.brokerName, cost: money(invest(alt.cost.cost), investCurrency, lang), pct: fmt(alt.cost.costPct.value, lang), partial: Boolean(alt.cost.fxFeeNotPublished) }
+              : undefined,
+          );
       details.push(
-        line(`${top.symbol} — ${lang === 'sr' ? 'cena' : 'price'}`, price, investCurrency),
-        line(`${top.symbol} — ${lang === 'sr' ? 'iznos kupovine' : 'trade amount'}`, invest(cc.cost.tradeAmount), investCurrency),
-        line(`${cc.brokerName} — ${lang === 'sr' ? 'ukupni trošak' : 'total cost'}`, cost, investCurrency),
-        line(`${cc.brokerName} — ${lang === 'sr' ? 'trošak kao % kupovine' : 'cost as % of trade'}`, cc.cost.costPct, '%'),
+        line(`${top.symbol} — ${sr ? 'cena' : 'price'}`, price, investCurrency),
+        line(`${top.symbol} — ${sr ? 'iznos kupovine' : 'trade amount'}`, invest(cc.cost.tradeAmount), investCurrency),
+        line(`${cc.brokerName} — ${sr ? 'ukupni trošak (najjeftiniji)' : 'total cost (cheapest)'}`, cost, investCurrency),
+        line(`${cc.brokerName} — ${sr ? 'trošak kao % kupovine' : 'cost as % of trade'}`, cc.cost.costPct, '%'),
       );
-      const prot = cheapestProtected(ctx.data.brokers, top.position!.amount, 'USD', fx);
-      if (prot && prot.brokerId !== cc.brokerId) {
+      if (alt) {
         details.push(
-          line(
-            `${prot.brokerName} — ${lang === 'sr' ? 'najjeftiniji licenciran u Srbiji i član Fonda' : 'cheapest licensed in Serbia and fund member'}`,
-            invest(prot.cost.cost),
-            investCurrency,
-          ),
-          line(`${prot.brokerName} — %`, prot.cost.costPct, '%'),
+          line(`${alt.brokerName} — ${sr ? 'najjeftiniji licenciran u Srbiji, ukupni trošak' : 'cheapest licensed in Serbia, total cost'}`, invest(alt.cost.cost), investCurrency),
+          line(`${alt.brokerName} — ${sr ? 'trošak kao % kupovine' : 'cost as % of trade'}`, alt.cost.costPct, '%'),
         );
       }
     }
     for (const b of s.brokerAnalysis) {
-      details.push(line(`${b.name} — ${lang === 'sr' ? 'član Fonda za zaštitu investitora' : 'investor protection fund member'}`, b.investorProtectionFund));
-      details.push(textLine(`${b.name} — ${lang === 'sr' ? 'regulator' : 'regulator'}`, b.regulator));
-      const sample = b.sampleCosts[1];
-      if (sample) details.push(line(`${b.name} — ${lang === 'sr' ? 'trošak kupovine' : 'cost of a'} ${fmt(sample.tradeAmount.value, lang)} USD`, sample.costPct, '%'));
-      if (b.riskyTools.length) details.push(textLine(`${b.name} — ${lang === 'sr' ? 'rizični alati' : 'risky tools'}`, b.riskyTools.join(', ')));
+      details.push(line(`${b.name} — ${sr ? 'dozvola u Srbiji' : 'licensed in Serbia'}`, b.licensedInSerbia));
+      details.push(line(`${b.name} — ${sr ? 'član Fonda za zaštitu investitora' : 'investor protection fund member'}`, b.investorProtectionFund));
+      details.push(textLine(`${b.name} — regulator`, b.regulator));
+      if (b.feeStatus === 'published') {
+        details.push(line(`${b.name} — ${sr ? 'provizija' : 'commission'}`, b.commissionPercent, '%'));
+        details.push(line(`${b.name} — ${sr ? 'minimalna provizija' : 'minimum commission'}`, b.commissionMinimum, b.commissionMinimum.currency));
+      } else {
+        details.push(textLine(`${b.name} — ${sr ? 'naknade' : 'fees'}`, b.feeNote));
+      }
+      details.push(line(`${b.name} — ${sr ? 'vođenje računa (godišnje, % vrednosti)' : 'custody (per year, % of value)'}${b.custodyAnnualPct.plusVat ? (sr ? ' + PDV' : ' + VAT') : ''}`, b.custodyAnnualPct, '%'));
+      details.push(line(`${b.name} — ${sr ? 'konverzija valute' : 'FX conversion'}`, b.fxConversionPct, '%'));
+      const sample = b.sampleCosts.find((c) => c.tradeAmount.value === 500);
+      if (sample) details.push(line(`${b.name} — ${sr ? 'trošak kupovine' : 'cost of a'} ${fmt(sample.tradeAmount.value, lang)} USD`, sample.costPct, '%'));
+      details.push(textLine(`${b.name} — ${sr ? 'izvor tarife' : 'tariff source'}`, `${b.tariff.title} — ${b.tariff.url}`));
+      if (b.riskyTools.length) details.push(textLine(`${b.name} — ${sr ? 'rizični alati' : 'risky tools'}`, b.riskyTools.join(', ')));
       const note = clean(`broker comment ${b.id}`, b.comment);
-      if (note) details.push(textLine(`${b.name} — ${lang === 'sr' ? 'komentar' : 'comment'}`, note));
+      if (note) details.push(textLine(`${b.name} — ${sr ? 'komentar' : 'comment'}`, note));
     }
     brokerCard = card('broker', headline, details);
   } else brokerCard = card('broker', t.missing('brokers'), [], true);

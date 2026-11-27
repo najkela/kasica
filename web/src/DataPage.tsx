@@ -24,17 +24,24 @@ type Statement = {
 };
 type PriceItem = { name: string; unit: string; price: S };
 type Prices = { note: string; products: Record<string, PriceItem>; services: Record<string, PriceItem> };
-type Fx = { note: string; USD: S & { target?: string }; EUR: S & { target?: string } };
+type Fx = { note: string; USD: S; EUR: S };
+type Fee = S<number | null>;
 type Broker = {
   id: string;
   name: string;
   type: string;
   regulator: string;
+  feeStatus: 'published' | 'max_only' | 'not_offered';
+  feeNote: string;
+  tariff: { title: string; url: string; validFrom: string };
   licensedInSerbia: S<boolean>;
   investorProtectionFund: S<boolean | null>;
-  commission: { percent: S; minimum: S; currency: string };
-  custodyFeeMonthly: { amount: S; currency: string };
-  fxConversionPct: S;
+  offersShareTrading: S<boolean>;
+  commission: { percent: Fee; minimum: Fee; currency: string; freeUpToMonthlyTurnover?: Fee };
+  maxCommission?: { percent: Fee; minimum: Fee; currency: string };
+  custodyAnnualPct: Fee & { plusVat?: boolean };
+  maxCustodyPct?: Fee;
+  fxConversionPct: Fee;
 };
 type Portfolio = { positions: { symbol: string; demo: boolean; qty: S; buyPrice: S; buyDate: string }[] };
 type Meta = { fetchedOn: string; asOf: string; ok: string[] };
@@ -54,7 +61,7 @@ const CAT_LABEL: Record<string, { sr: string; en: string }> = {
   income: { sr: 'Prihodi', en: 'Income' },
 };
 
-type Kind = 'synthetic' | 'placeholder' | 'public' | 'client' | 'mixed';
+type Kind = 'synthetic' | 'public' | 'client' | 'generated';
 
 function Kinds({ kinds, t }: { kinds: Kind[]; t: Strings }) {
   return (
@@ -91,7 +98,7 @@ function Val({ s, lang, t, unit, digits = 2 }: { s: S<number | boolean | null>; 
     <span className="num">
       {text}
       {unit && typeof v === 'number' ? ` ${unit}` : ''}
-      {isPlaceholder(s.source) && <span className="badge warn">{t.placeholder}</span>}
+      {isPlaceholder(s.source) && <span className="badge">{t.placeholder}</span>}
     </span>
   );
 }
@@ -168,12 +175,12 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
   const txs = d.statement.transactions.filter((x) => month === 'all' || x.date.startsWith(month));
   const files: { id: string; file: string; kinds: Kind[]; desc: string }[] = [
     { id: 'avatar', file: 'avatar.json', kinds: ['synthetic'], desc: t.data.fileDesc.avatar },
-    { id: 'statement', file: 'statement.json', kinds: ['synthetic', 'placeholder'], desc: t.data.fileDesc.statement },
-    { id: 'prices', file: 'prices.json', kinds: ['placeholder'], desc: t.data.fileDesc.prices },
-    { id: 'fx', file: 'fx.json', kinds: ['placeholder'], desc: t.data.fileDesc.fx },
-    { id: 'brokers', file: 'brokers.json', kinds: ['public', 'placeholder'], desc: t.data.fileDesc.brokers },
+    { id: 'statement', file: 'statement.json', kinds: ['synthetic'], desc: t.data.fileDesc.statement },
+    { id: 'prices', file: 'prices.json', kinds: ['synthetic'], desc: t.data.fileDesc.prices },
+    { id: 'fx', file: 'fx.json', kinds: ['public'], desc: t.data.fileDesc.fx },
+    { id: 'brokers', file: 'brokers.json', kinds: ['public'], desc: t.data.fileDesc.brokers },
     { id: 'portfolio', file: 'portfolio.json', kinds: ['client'], desc: t.data.fileDesc.portfolio },
-    { id: 'market', file: 'market-snapshot/', kinds: [d.market.some((s) => isPlaceholder(s.source)) ? 'placeholder' : 'public'], desc: t.data.fileDesc.market },
+    { id: 'market', file: 'market-snapshot/', kinds: [(d.market.some((s) => isPlaceholder(s.source)) ? 'generated' : 'public')], desc: t.data.fileDesc.market },
   ];
 
   return (
@@ -182,7 +189,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
         <h1>{t.data.title}</h1>
         <p>{t.data.intro}</p>
         <div className="legend">
-          {(['synthetic', 'placeholder', 'public', 'client'] as const).map((k) => (
+          {(['synthetic', 'public', 'client'] as const).map((k) => (
             <span key={k}>
               <span className={`badge kind-${k}`}>{t.data.kinds[k]}</span> <span className="muted small">{t.data.kindHelp[k]}</span>
             </span>
@@ -231,7 +238,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
         </p>
       </section>
 
-      <Section id="statement" title={t.data.statementTitle} kinds={['synthetic', 'placeholder']} file="statement.json" t={t}>
+      <Section id="statement" title={t.data.statementTitle} kinds={['synthetic']} file="statement.json" t={t}>
         <p className="muted small">
           {t.data.statementNote.replace('{seed}', String(d.statement.seed))} · {d.statement.period.from} → {d.statement.period.to}
         </p>
@@ -326,7 +333,6 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                   </td>
                   <td className="src">
                     {x.priceSource}
-                    {isPlaceholder(x.amount.source) && <span className="badge warn">{t.placeholder}</span>}
                   </td>
                 </tr>
               ))}
@@ -383,7 +389,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
         </div>
       </Section>
 
-      <Section id="prices" title={t.data.pricesTitle} kinds={['placeholder']} file="prices.json" t={t}>
+      <Section id="prices" title={t.data.pricesTitle} kinds={['synthetic']} file="prices.json" t={t}>
         <p className="muted small">{d.prices.note}</p>
         <div className="table-wrap">
           <table>
@@ -420,7 +426,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
         </div>
       </Section>
 
-      <Section id="fx" title={t.data.fxTitle} kinds={['placeholder']} file="fx.json" t={t}>
+      <Section id="fx" title={t.data.fxTitle} kinds={['public']} file="fx.json" t={t}>
         <p className="muted small">{d.fx.note}</p>
         <div className="table-wrap">
           <table>
@@ -441,7 +447,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
         </div>
       </Section>
 
-      <Section id="brokers" title={t.data.brokersTitle} kinds={['public', 'placeholder']} file="brokers.json" t={t}>
+      <Section id="brokers" title={t.data.brokersTitle} kinds={['public']} file="brokers.json" t={t}>
         <div className="broker-grid">
           {d.brokers.brokers.map((b) => (
             <article key={b.id} className="broker">
@@ -460,21 +466,63 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
                   <Val s={b.investorProtectionFund} lang={lang} t={t} />
                   <Src s={b.investorProtectionFund} t={t} />
                 </dd>
+                <dt>{t.data.shareTrading}</dt>
+                <dd>
+                  <Val s={b.offersShareTrading} lang={lang} t={t} />
+                  <Src s={b.offersShareTrading} t={t} />
+                </dd>
                 <dt>{t.data.commission}</dt>
                 <dd>
-                  <Val s={b.commission.percent} lang={lang} t={t} unit="%" /> · {t.data.minimum}{' '}
-                  <Val s={b.commission.minimum} lang={lang} t={t} unit={b.commission.currency} />
-                  <Src s={b.commission.percent} t={t} />
+                  {b.feeStatus === 'published' ? (
+                    <>
+                      {b.commission.freeUpToMonthlyTurnover && (
+                        <>
+                          0 % {t.data.freeTurnover} <Val s={b.commission.freeUpToMonthlyTurnover} lang={lang} t={t} unit={b.commission.currency} />;{' '}
+                        </>
+                      )}
+                      <Val s={b.commission.percent} lang={lang} t={t} unit="%" /> · {t.data.minimum}{' '}
+                      <Val s={b.commission.minimum} lang={lang} t={t} unit={b.commission.currency} />
+                      <Src s={b.commission.percent} t={t} />
+                    </>
+                  ) : b.maxCommission ? (
+                    <>
+                      {t.data.unknown}. {t.data.maxOnly}: {t.data.upTo} <Val s={b.maxCommission.percent} lang={lang} t={t} unit="%" /> · {t.data.minimum}{' '}
+                      <Val s={b.maxCommission.minimum} lang={lang} t={t} unit={b.maxCommission.currency} />
+                      <Src s={b.maxCommission.percent} t={t} />
+                    </>
+                  ) : (
+                    <>
+                      <Val s={b.commission.percent} lang={lang} t={t} />
+                      <Src s={b.commission.percent} t={t} />
+                    </>
+                  )}
                 </dd>
                 <dt>{t.data.custody}</dt>
                 <dd>
-                  <Val s={b.custodyFeeMonthly.amount} lang={lang} t={t} unit={b.custodyFeeMonthly.currency} />
-                  <Src s={b.custodyFeeMonthly.amount} t={t} />
+                  <Val s={b.custodyAnnualPct} lang={lang} t={t} unit="%" />
+                  {b.custodyAnnualPct.plusVat && ` ${t.data.plusVat}`}
+                  {b.maxCustodyPct && (
+                    <>
+                      {' '}
+                      ({t.data.maxOnly.toLowerCase()}: {t.data.upTo} <Val s={b.maxCustodyPct} lang={lang} t={t} unit="%" />)
+                    </>
+                  )}
+                  <Src s={b.custodyAnnualPct} t={t} />
                 </dd>
                 <dt>{t.data.fxFee}</dt>
                 <dd>
                   <Val s={b.fxConversionPct} lang={lang} t={t} unit="%" />
                   <Src s={b.fxConversionPct} t={t} />
+                </dd>
+                <dt>{t.data.tariff}</dt>
+                <dd>
+                  <a href={b.tariff.url} target="_blank" rel="noreferrer">
+                    {b.tariff.title}
+                  </a>{' '}
+                  <span className="muted small">
+                    ({t.data.validFrom} {b.tariff.validFrom})
+                  </span>
+                  <span className="src">{b.feeNote}</span>
                 </dd>
               </dl>
             </article>
@@ -511,7 +559,7 @@ export function DataPage({ t, lang, section }: { t: Strings; lang: Lang; section
         </div>
       </Section>
 
-      <Section id="market" title={t.data.marketTitle} kinds={[d.market.some((s) => isPlaceholder(s.source)) ? 'placeholder' : 'public']} file="market-snapshot/_meta.json" t={t}>
+      <Section id="market" title={t.data.marketTitle} kinds={[(d.market.some((s) => isPlaceholder(s.source)) ? 'generated' : 'public')]} file="market-snapshot/_meta.json" t={t}>
         <p className="muted small">{t.data.marketNote.replace('{date}', d.meta?.fetchedOn ?? '—')}</p>
         <div className="table-wrap">
           <table>

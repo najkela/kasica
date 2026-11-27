@@ -3,8 +3,9 @@ import { loadData } from '../src/data/load.js';
 import { DISCLAIMER } from '../src/disclaimer.js';
 import { createKasica } from '../src/runtime/kasica.js';
 import { checkText } from '../src/agents/numbers.js';
+import { fixtureData } from './fixture-data.js';
 
-const data = loadData({ market: 'fixture' });
+const data = fixtureData();
 
 describe('agent 5: report', () => {
   it('has exactly 5 cards in order, each with the sr+en disclaimer', async () => {
@@ -17,23 +18,29 @@ describe('agent 5: report', () => {
     }
     expect(r.cards[0]!.headline).toMatch(/^Ostalo vam je 113\.750 RSD slobodnog kapitala; prekoračili ste plan za: Zabava \(\+31,8%\)/);
     expect(r.cards[1]!.headline).toMatch(/zelena na Kasica indikatoru/);
-    expect(r.cards[2]!.headline).toMatch(/možete kupiti kod brokera XTB/);
+    expect(r.cards[2]!.headline).toMatch(/najjeftinije je kod XTB .*nema dozvolu u Srbiji/);
     expect(r.cards[3]!.headline).toMatch(/^Vaše investicije su u (plusu|minusu)/);
     expect(r.cards[4]!.headline).toBe('Ovo je vaš izveštaj — kako mogu da pomognem?');
     expect(r.missingAgents).toEqual([]);
     expect(r.removedUnsourced).toEqual([]);
   });
 
-  it('every numeric detail line has a source and asOf; placeholder lines are flagged with a visible warning', async () => {
+  it('every numeric detail line has a source and asOf; fixture market data is flagged with a visible warning', async () => {
     const k = createKasica({ logDir: null, data });
     const r = await k.requestReport();
     for (const c of r.cards) {
       for (const d of c.details) if (typeof d.value === 'number') expect(d.source && d.asOf).toBeTruthy();
     }
-    expect(r.cards[0]!.placeholderWarning).toMatch(/PLACEHOLDER/);
-    expect(r.cards[1]!.placeholderWarning).toMatch(/PLACEHOLDER\/FIXTURE/); // fixture market data
-    expect(r.cards[0]!.details.some((d) => d.placeholder)).toBe(true);
+    expect(r.cards[0]!.placeholderWarning).toBeUndefined(); // budget: synthetic data, no warning
+    expect(r.cards[1]!.placeholderWarning).toMatch(/FIXTURE/); // fixture market data in tests
     expect(r.cards[4]!.placeholderWarning).toBeDefined();
+  });
+
+  it('with the committed market snapshot no card carries a warning', async () => {
+    const k = createKasica({ logDir: null, data: loadData() });
+    const r = await k.requestReport();
+    expect(r.cards.map((c) => c.placeholderWarning).filter(Boolean)).toEqual([]);
+    expect(r.cards.flatMap((c) => c.details).some((d) => d.placeholder)).toBe(false);
   });
 
   it('source check: an injected unsourced number is removed and logged', async () => {

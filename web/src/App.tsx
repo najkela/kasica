@@ -77,7 +77,6 @@ export function App() {
 
   const onData = route.startsWith('data');
   const fc = summary?.freeCapital;
-  const fcPlaceholder = fc ? /PLACEHOLDER|FIXTURE/.test(fc.source) : false;
 
   return (
     <div className="app">
@@ -142,7 +141,6 @@ export function App() {
                 {fc && (
                   <div className="hero-meta">
                     <span className="badge">{t.syntheticBadge}</span>
-                    {fcPlaceholder && <span className="badge warn">{t.placeholderBadge}</span>}
                     <span className="muted small">
                       {t.asOf} {fc.asOf} ·{' '}
                       <a href="#/data/statement">{t.dataSources} →</a>

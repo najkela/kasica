@@ -52,10 +52,10 @@
       "direction": "out",
       "amount": {
         "value": 2674,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-09-02"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t17",
@@ -65,10 +65,10 @@
       "direction": "out",
       "amount": {
         "value": 4500,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_membership (Synthetic demo price (fictional client))",
         "asOf": "2026-09-02"
       },
-      "priceSource": "prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.gym_membership (Synthetic demo price (fictional client))"
     },
     {
       "id": "t28",
@@ -78,10 +78,10 @@
       "direction": "out",
       "amount": {
         "value": 3200,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (Synthetic demo price (fictional client))",
         "asOf": "2026-09-03"
       },
-      "priceSource": "prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.fuel (Synthetic demo price (fictional client))"
     },
     {
       "id": "t30",
@@ -91,10 +91,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-09-04"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t1",
@@ -117,10 +117,10 @@
       "direction": "out",
       "amount": {
         "value": 2400,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.restaurant (Synthetic demo price (fictional client))",
         "asOf": "2026-09-05"
       },
-      "priceSource": "prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.restaurant (Synthetic demo price (fictional client))"
     },
     {
       "id": "t8",
@@ -130,10 +130,10 @@
       "direction": "out",
       "amount": {
         "value": 2340,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-09-06"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t15",
@@ -143,10 +143,10 @@
       "direction": "out",
       "amount": {
         "value": 4300,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.whey_protein (Synthetic demo price (fictional client))",
         "asOf": "2026-09-06"
       },
-      "priceSource": "prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products.whey_protein (Synthetic demo price (fictional client))"
     },
     {
       "id": "t16",
@@ -156,10 +156,10 @@
       "direction": "out",
       "amount": {
         "value": 1400,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.creatine (Synthetic demo price (fictional client))",
         "asOf": "2026-09-06"
       },
-      "priceSource": "prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products.creatine (Synthetic demo price (fictional client))"
     },
     {
       "id": "t32",
@@ -169,10 +169,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-09-06"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t9",
@@ -182,10 +182,10 @@
       "direction": "out",
       "amount": {
         "value": 2415,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-09-09"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t21",
@@ -195,10 +195,10 @@
       "direction": "out",
       "amount": {
         "value": 2500,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.massage (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.massage (Synthetic demo price (fictional client))",
         "asOf": "2026-09-09"
       },
-      "priceSource": "prices.json services.massage (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.massage (Synthetic demo price (fictional client))"
     },
     {
       "id": "t3",
@@ -222,10 +222,10 @@
       "direction": "out",
       "amount": {
         "value": 350,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (Synthetic demo price (fictional client))",
         "asOf": "2026-09-11"
       },
-      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.gym_shake (Synthetic demo price (fictional client))"
     },
     {
       "id": "t4",
@@ -249,10 +249,10 @@
       "direction": "out",
       "amount": {
         "value": 2538,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-09-13"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t23",
@@ -262,10 +262,10 @@
       "direction": "out",
       "amount": {
         "value": 16800,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.weekend_trip (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.weekend_trip (Synthetic demo price (fictional client))",
         "asOf": "2026-09-13"
       },
-      "priceSource": "prices.json services.weekend_trip (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.weekend_trip (Synthetic demo price (fictional client))"
     },
     {
       "id": "t35",
@@ -275,10 +275,10 @@
       "direction": "out",
       "amount": {
         "value": 750,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.taxi (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.taxi (Synthetic demo price (fictional client))",
         "asOf": "2026-09-13"
       },
-      "priceSource": "prices.json services.taxi (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.taxi (Synthetic demo price (fictional client))"
     },
     {
       "id": "t6",
@@ -302,10 +302,10 @@
       "direction": "out",
       "amount": {
         "value": 350,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (Synthetic demo price (fictional client))",
         "asOf": "2026-09-15"
       },
-      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.gym_shake (Synthetic demo price (fictional client))"
     },
     {
       "id": "t11",
@@ -315,10 +315,10 @@
       "direction": "out",
       "amount": {
         "value": 2549,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-09-17"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t19",
@@ -328,10 +328,10 @@
       "direction": "out",
       "amount": {
         "value": 350,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (Synthetic demo price (fictional client))",
         "asOf": "2026-09-18"
       },
-      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.gym_shake (Synthetic demo price (fictional client))"
     },
     {
       "id": "t22",
@@ -341,10 +341,10 @@
       "direction": "out",
       "amount": {
         "value": 1100,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.cosmetics (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cosmetics (Synthetic demo price (fictional client))",
         "asOf": "2026-09-19"
       },
-      "priceSource": "prices.json services.cosmetics (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.cosmetics (Synthetic demo price (fictional client))"
     },
     {
       "id": "t26",
@@ -354,10 +354,10 @@
       "direction": "out",
       "amount": {
         "value": 1300,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bar (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bar (Synthetic demo price (fictional client))",
         "asOf": "2026-09-19"
       },
-      "priceSource": "prices.json services.bar (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bar (Synthetic demo price (fictional client))"
     },
     {
       "id": "t12",
@@ -367,10 +367,10 @@
       "direction": "out",
       "amount": {
         "value": 2559,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-09-20"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t27",
@@ -380,10 +380,10 @@
       "direction": "out",
       "amount": {
         "value": 650,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (Synthetic demo price (fictional client))",
         "asOf": "2026-09-20"
       },
-      "priceSource": "prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.cinema (Synthetic demo price (fictional client))"
     },
     {
       "id": "t34",
@@ -393,10 +393,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-09-21"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t36",
@@ -406,10 +406,10 @@
       "direction": "out",
       "amount": {
         "value": 19500,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.car_repair (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.car_repair (Synthetic demo price (fictional client))",
         "asOf": "2026-09-21"
       },
-      "priceSource": "prices.json services.car_repair (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.car_repair (Synthetic demo price (fictional client))"
     },
     {
       "id": "t33",
@@ -419,10 +419,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-09-22"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t29",
@@ -432,10 +432,10 @@
       "direction": "out",
       "amount": {
         "value": 3200,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (Synthetic demo price (fictional client))",
         "asOf": "2026-09-23"
       },
-      "priceSource": "prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.fuel (Synthetic demo price (fictional client))"
     },
     {
       "id": "t13",
@@ -445,10 +445,10 @@
       "direction": "out",
       "amount": {
         "value": 2682,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-09-24"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t5",
@@ -472,10 +472,10 @@
       "direction": "out",
       "amount": {
         "value": 2400,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.restaurant (Synthetic demo price (fictional client))",
         "asOf": "2026-09-25"
       },
-      "priceSource": "prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.restaurant (Synthetic demo price (fictional client))"
     },
     {
       "id": "t14",
@@ -485,10 +485,10 @@
       "direction": "out",
       "amount": {
         "value": 2548,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-09-27"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t31",
@@ -498,10 +498,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-09-30"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t38",
@@ -525,10 +525,10 @@
       "direction": "out",
       "amount": {
         "value": 3200,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (Synthetic demo price (fictional client))",
         "asOf": "2026-10-01"
       },
-      "priceSource": "prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.fuel (Synthetic demo price (fictional client))"
     },
     {
       "id": "t63",
@@ -538,10 +538,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-10-01"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t43",
@@ -551,10 +551,10 @@
       "direction": "out",
       "amount": {
         "value": 1882,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-10-02"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t54",
@@ -564,10 +564,10 @@
       "direction": "out",
       "amount": {
         "value": 4500,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_membership (Synthetic demo price (fictional client))",
         "asOf": "2026-10-02"
       },
-      "priceSource": "prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.gym_membership (Synthetic demo price (fictional client))"
     },
     {
       "id": "t64",
@@ -577,10 +577,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-10-03"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t52",
@@ -590,10 +590,10 @@
       "direction": "out",
       "amount": {
         "value": 4300,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.whey_protein (Synthetic demo price (fictional client))",
         "asOf": "2026-10-04"
       },
-      "priceSource": "prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products.whey_protein (Synthetic demo price (fictional client))"
     },
     {
       "id": "t37",
@@ -616,10 +616,10 @@
       "direction": "out",
       "amount": {
         "value": 1904,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-10-05"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t53",
@@ -629,10 +629,10 @@
       "direction": "out",
       "amount": {
         "value": 1400,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.creatine (Synthetic demo price (fictional client))",
         "asOf": "2026-10-06"
       },
-      "priceSource": "prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products.creatine (Synthetic demo price (fictional client))"
     },
     {
       "id": "t45",
@@ -642,10 +642,10 @@
       "direction": "out",
       "amount": {
         "value": 1878,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-10-08"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t39",
@@ -669,10 +669,10 @@
       "direction": "out",
       "amount": {
         "value": 650,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (Synthetic demo price (fictional client))",
         "asOf": "2026-10-10"
       },
-      "priceSource": "prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.cinema (Synthetic demo price (fictional client))"
     },
     {
       "id": "t40",
@@ -696,10 +696,10 @@
       "direction": "out",
       "amount": {
         "value": 1976,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-10-12"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t62",
@@ -709,10 +709,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-10-12"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t56",
@@ -722,10 +722,10 @@
       "direction": "out",
       "amount": {
         "value": 350,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (Synthetic demo price (fictional client))",
         "asOf": "2026-10-13"
       },
-      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.gym_shake (Synthetic demo price (fictional client))"
     },
     {
       "id": "t42",
@@ -749,10 +749,10 @@
       "direction": "out",
       "amount": {
         "value": 1807,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-10-15"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t59",
@@ -762,10 +762,10 @@
       "direction": "out",
       "amount": {
         "value": 1300,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bar (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bar (Synthetic demo price (fictional client))",
         "asOf": "2026-10-17"
       },
-      "priceSource": "prices.json services.bar (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bar (Synthetic demo price (fictional client))"
     },
     {
       "id": "t48",
@@ -775,10 +775,10 @@
       "direction": "out",
       "amount": {
         "value": 1900,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-10-18"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t57",
@@ -788,10 +788,10 @@
       "direction": "out",
       "amount": {
         "value": 2500,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.massage (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.massage (Synthetic demo price (fictional client))",
         "asOf": "2026-10-18"
       },
-      "priceSource": "prices.json services.massage (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.massage (Synthetic demo price (fictional client))"
     },
     {
       "id": "t49",
@@ -801,10 +801,10 @@
       "direction": "out",
       "amount": {
         "value": 1947,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-10-22"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t55",
@@ -814,10 +814,10 @@
       "direction": "out",
       "amount": {
         "value": 350,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (Synthetic demo price (fictional client))",
         "asOf": "2026-10-23"
       },
-      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.gym_shake (Synthetic demo price (fictional client))"
     },
     {
       "id": "t41",
@@ -841,10 +841,10 @@
       "direction": "out",
       "amount": {
         "value": 1945,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-10-26"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t51",
@@ -854,10 +854,10 @@
       "direction": "out",
       "amount": {
         "value": 2049,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-10-29"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t60",
@@ -867,10 +867,10 @@
       "direction": "out",
       "amount": {
         "value": 650,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (Synthetic demo price (fictional client))",
         "asOf": "2026-10-29"
       },
-      "priceSource": "prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.cinema (Synthetic demo price (fictional client))"
     },
     {
       "id": "t66",
@@ -894,10 +894,10 @@
       "direction": "out",
       "amount": {
         "value": 2294,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-11-02"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t77",
@@ -907,10 +907,10 @@
       "direction": "out",
       "amount": {
         "value": 4500,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_membership (Synthetic demo price (fictional client))",
         "asOf": "2026-11-02"
       },
-      "priceSource": "prices.json services.gym_membership (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.gym_membership (Synthetic demo price (fictional client))"
     },
     {
       "id": "t65",
@@ -933,10 +933,10 @@
       "direction": "out",
       "amount": {
         "value": 2352,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-11-06"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t75",
@@ -946,10 +946,10 @@
       "direction": "out",
       "amount": {
         "value": 4300,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.whey_protein (Synthetic demo price (fictional client))",
         "asOf": "2026-11-06"
       },
-      "priceSource": "prices.json products.whey_protein (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products.whey_protein (Synthetic demo price (fictional client))"
     },
     {
       "id": "t76",
@@ -959,10 +959,10 @@
       "direction": "out",
       "amount": {
         "value": 1400,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products.creatine (Synthetic demo price (fictional client))",
         "asOf": "2026-11-06"
       },
-      "priceSource": "prices.json products.creatine (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products.creatine (Synthetic demo price (fictional client))"
     },
     {
       "id": "t83",
@@ -972,10 +972,10 @@
       "direction": "out",
       "amount": {
         "value": 3200,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.fuel (Synthetic demo price (fictional client))",
         "asOf": "2026-11-06"
       },
-      "priceSource": "prices.json services.fuel (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.fuel (Synthetic demo price (fictional client))"
     },
     {
       "id": "t80",
@@ -985,10 +985,10 @@
       "direction": "out",
       "amount": {
         "value": 4200,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.concert (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.concert (Synthetic demo price (fictional client))",
         "asOf": "2026-11-07"
       },
-      "priceSource": "prices.json services.concert (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.concert (Synthetic demo price (fictional client))"
     },
     {
       "id": "t67",
@@ -1012,10 +1012,10 @@
       "direction": "out",
       "amount": {
         "value": 2330,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-11-10"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t81",
@@ -1025,10 +1025,10 @@
       "direction": "out",
       "amount": {
         "value": 2400,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.restaurant (Synthetic demo price (fictional client))",
         "asOf": "2026-11-11"
       },
-      "priceSource": "prices.json services.restaurant (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.restaurant (Synthetic demo price (fictional client))"
     },
     {
       "id": "t85",
@@ -1038,10 +1038,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-11-11"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t68",
@@ -1065,10 +1065,10 @@
       "direction": "out",
       "amount": {
         "value": 350,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.gym_shake (Synthetic demo price (fictional client))",
         "asOf": "2026-11-12"
       },
-      "priceSource": "prices.json services.gym_shake (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.gym_shake (Synthetic demo price (fictional client))"
     },
     {
       "id": "t84",
@@ -1078,10 +1078,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-11-13"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t73",
@@ -1091,10 +1091,10 @@
       "direction": "out",
       "amount": {
         "value": 2286,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-11-14"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t69",
@@ -1118,10 +1118,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-11-16"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     },
     {
       "id": "t79",
@@ -1131,10 +1131,10 @@
       "direction": "out",
       "amount": {
         "value": 2500,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.massage (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.massage (Synthetic demo price (fictional client))",
         "asOf": "2026-11-17"
       },
-      "priceSource": "prices.json services.massage (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.massage (Synthetic demo price (fictional client))"
     },
     {
       "id": "t74",
@@ -1144,10 +1144,10 @@
       "direction": "out",
       "amount": {
         "value": 2536,
-        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json products (diet list) (Synthetic demo price (fictional client))",
         "asOf": "2026-11-18"
       },
-      "priceSource": "prices.json products (diet list) (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json products (diet list) (Synthetic demo price (fictional client))"
     },
     {
       "id": "t82",
@@ -1157,10 +1157,10 @@
       "direction": "out",
       "amount": {
         "value": 650,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.cinema (Synthetic demo price (fictional client))",
         "asOf": "2026-11-19"
       },
-      "priceSource": "prices.json services.cinema (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.cinema (Synthetic demo price (fictional client))"
     },
     {
       "id": "t87",
@@ -1170,10 +1170,10 @@
       "direction": "out",
       "amount": {
         "value": 90,
-        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)",
+        "source": "Synthetic statement (seed 42); unit price: prices.json services.bus_ticket (Synthetic demo price (fictional client))",
         "asOf": "2026-11-19"
       },
-      "priceSource": "prices.json services.bus_ticket (PLACEHOLDER — illustrative value, not verified)"
+      "priceSource": "prices.json services.bus_ticket (Synthetic demo price (fictional client))"
     }
   ]
 }

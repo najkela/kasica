@@ -45,9 +45,16 @@ function printCard(card: ReportCard, lang: Lang, i: number): void {
   if (card.placeholderWarning) console.log(`   ${c.yellow(card.placeholderWarning)}`);
   const shown = card.details.slice(0, 8);
   for (const d of shown) {
-    const v = typeof d.value === 'number' ? fmt(d.value, lang) : String(d.value);
+    const v =
+      typeof d.value === 'number'
+        ? fmt(d.value, lang)
+        : typeof d.value === 'boolean'
+          ? (d.value ? (lang === 'sr' ? 'da' : 'yes') : lang === 'sr' ? 'ne' : 'no')
+          : d.value === null
+            ? (lang === 'sr' ? 'nije objavljeno' : 'not published')
+            : String(d.value);
     const src = d.source ? c.dim(`  ← ${d.source.length > 90 ? `${d.source.slice(0, 87)}…` : d.source}${d.asOf ? ` (${d.asOf})` : ''}`) : '';
-    console.log(`   • ${d.label}: ${v}${d.unit ? ` ${d.unit}` : ''}${src}`);
+    console.log(`   • ${d.label}: ${v}${d.unit && d.value !== null ? ` ${d.unit}` : ''}${src}`);
   }
   if (card.details.length > shown.length) console.log(c.dim(`   … ${card.details.length - shown.length} more lines in "view details"`));
 }

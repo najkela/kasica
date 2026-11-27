@@ -13,7 +13,6 @@
   "balance": "Stanje računa",
   "buffer": "Rezerva",
   "syntheticBadge": "sintetički podaci",
-  "placeholderBadge": "privremene cene",
   "heroCta": "Četiri agenta rade istovremeno, proveravaju jedni druge, a Kasica slaže izveštaj od 5 kartica.",
   "empty": "Pritisnite „Izveštaj” — agenti za budžet, prilike, brokere i portfolio krenuće u isto vreme.",
   "viewDetails": "Vidi detalje",
@@ -21,7 +20,7 @@
   "close": "Zatvori",
   "source": "Izvor",
   "asOf": "na dan",
-  "placeholder": "privremeno",
+  "placeholder": "generisano",
   "noSource": "bez izvora",
   "activity": "Aktivnost agenata",
   "activityHint": "Svaka traka je jedan agent. Agenti 1–4 kreću u istom trenutku i rade paralelno; Kasica (5) čeka da sva četiri završe.",
@@ -29,9 +28,27 @@
   "waitsForFour": "čeka sva 4",
   "rejectedMarker": "odbijen kandidat",
   "eventLog": "Dnevnik događaja",
-  "status": { "idle": "čeka", "working": "radi", "done": "gotovo", "error": "greška", "missing": "nedostaje" },
-  "agents": { "budget": "Budžet", "opportunities": "Prilike", "brokers": "Brokeri", "portfolio": "Portfolio", "judge": "Kasica (glavni)" },
-  "agentNo": { "budget": "1", "opportunities": "2", "brokers": "3", "portfolio": "4", "judge": "5" },
+  "status": {
+    "idle": "čeka",
+    "working": "radi",
+    "done": "gotovo",
+    "error": "greška",
+    "missing": "nedostaje"
+  },
+  "agents": {
+    "budget": "Budžet",
+    "opportunities": "Prilike",
+    "brokers": "Brokeri",
+    "portfolio": "Portfolio",
+    "judge": "Kasica (glavni)"
+  },
+  "agentNo": {
+    "budget": "1",
+    "opportunities": "2",
+    "brokers": "3",
+    "portfolio": "4",
+    "judge": "5"
+  },
   "chat": "Pitaj Kasicu",
   "chatPlaceholder": "Npr. Koliko mogu da uštedim do kraja meseca?",
   "chatEmpty": "Pitanje ide svim agentima; javljaju se oni čija je oblast, a Kasica odgovara.",
@@ -60,14 +77,19 @@
   "disclaimer": "Nije finansijski savet. Kasica samo izveštava na osnovu sintetičkih i javnih podataka; ne trguje i ne pomera novac.",
   "data": {
     "title": "Podaci i izvori",
-    "intro": "Svi brojevi koje Kasica prikazuje izračunati su iz ovih fajlova. Klijent „Marko” je izmišljen; troškovi i izvod su sintetički, cene, kursevi i provizije su privremene (ilustrativne) vrednosti, a cene akcija su javni podaci (Alpha Vantage).",
+    "intro": "Svi brojevi koje Kasica prikazuje izračunati su iz ovih fajlova. Klijent „Marko” je izmišljen: njegova plata, troškovi, izvod i cene namirnica su sintetički podaci. Kurs je zvanični srednji kurs NBS, naknade brokera su iz njihovih objavljenih tarifa, a cene akcija su javni podaci (Alpha Vantage). Naknada koju izvor ne objavljuje prikazana je kao „nije objavljeno”.",
     "legend": "Oznake",
-    "kinds": { "synthetic": "sintetički", "placeholder": "privremeno", "public": "javno", "client": "unos klijenta", "mixed": "javno + privremeno" },
+    "kinds": {
+      "synthetic": "sintetički podaci",
+      "public": "javno",
+      "client": "unos klijenta",
+      "generated": "generisano"
+    },
     "kindHelp": {
       "synthetic": "izmišljeno za demo klijenta, nije stvarna osoba",
-      "placeholder": "ilustrativna vrednost, nije proverena; naveden je ciljni javni izvor",
-      "public": "preuzeto od javnog izvora podataka",
-      "client": "uneo korisnik (početne pozicije su demo)"
+      "public": "preuzeto iz javnog izvora; izvor i datum stoje uz svaki broj",
+      "client": "uneo korisnik (početne pozicije su demo)",
+      "generated": "generisani tržišni podaci, samo ako nema snimka"
     },
     "files": "Fajlovi",
     "file": "Fajl",
@@ -79,14 +101,14 @@
     "fileDesc": {
       "avatar": "Demo klijent: plata, fiksni troškovi, plan po kategorijama, spisak namirnica",
       "statement": "Izvod: 3 meseca dnevnih transakcija (generisano, seed 42)",
-      "prices": "Jedinične cene namirnica i usluga (cilj: RZS prosečne cene)",
-      "fx": "Kurs RSD za USD i EUR (cilj: NBS srednji kurs)",
-      "brokers": "4 brokera: licenca, fond za zaštitu, provizije",
+      "prices": "Sintetičke jedinične cene namirnica i usluga za izmišljenog klijenta",
+      "fx": "Zvanični srednji kurs NBS za USD i EUR, 26.11.2026.",
+      "brokers": "4 firme: dozvola, Fond za zaštitu, naknade iz objavljenih tarifa",
       "portfolio": "Pozicije klijenta (3 demo)",
       "market": "12 američkih akcija, 100 dnevnih cena"
     },
     "statementTitle": "Izvod po mesecima i kategorijama (RSD)",
-    "statementNote": "Generisano skriptom scripts/generate-statement.ts (seed {seed}, komanda: npm run gen:statement). Svaki iznos = količina × jedinična cena iz prices.json.",
+    "statementNote": "Generisano skriptom scripts/generate-statement.ts (seed {seed}, komanda: npm run gen:statement). Svaki iznos = količina × sintetička jedinična cena iz prices.json.",
     "category": "Kategorija",
     "plan": "Plan / mesec",
     "total": "Ukupno",
@@ -98,7 +120,11 @@
     "description": "Opis",
     "amount": "Iznos",
     "priceSource": "Izvor cene",
-    "profile": { "expensive": "skup mesec", "cheap": "jeftin mesec", "normal": "uobičajen mesec" },
+    "profile": {
+      "expensive": "skup mesec",
+      "cheap": "jeftin mesec",
+      "normal": "uobičajen mesec"
+    },
     "avatarTitle": "Demo klijent",
     "salary": "Neto plata",
     "fixedCosts": "Fiksni troškovi",
@@ -113,9 +139,9 @@
     "fund": "Fond za zaštitu investitora",
     "commission": "Provizija",
     "minimum": "minimum",
-    "custody": "Održavanje / mes.",
+    "custody": "Vođenje računa (godišnje)",
     "fxFee": "Konverzija",
-    "unknown": "nepotvrđeno",
+    "unknown": "nije objavljeno",
     "yes": "da",
     "no": "ne",
     "portfolioTitle": "Portfolio",
@@ -126,6 +152,14 @@
     "from": "Od",
     "to": "Do",
     "lastClose": "Poslednja cena",
-    "loading": "Učitavam…"
-  }
+    "loading": "Učitavam…",
+    "plusVat": "+ PDV",
+    "maxOnly": "Objavljen samo maksimum",
+    "upTo": "do",
+    "tariff": "Tarifa",
+    "validFrom": "važi od",
+    "shareTrading": "Kupovina akcija",
+    "freeTurnover": "bez provizije do mesečnog prometa"
+  },
+  "notPublished": "nije objavljeno"
 }

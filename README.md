@@ -141,19 +141,24 @@ routing switch; adding an agent adds a domain.
 ## Care with financial data
 
 - **Numbers come from code.** Every number shown is a `Sourced<T> = { value, source, asOf }` computed by a tool.
-  Derived values carry a source such as `Kasica calc: <formula>; data: <root sources>`, so a placeholder anywhere in
-  the inputs is visible in the output.
+  Derived values carry a source such as `Kasica calc: <formula>; data: <root sources>`, so every derived number
+  names the data it came from.
 - **Models only interpret.** The submit tools take numbers from code and only text from the model.
 - **Source check (agent 5).** Any detail line with a number and no source is removed and logged. Every sentence a
   model writes (advice, reasoning, comments, chat answers) is scanned: each number in it must be a number a tool
   returned in that report or question (or a rounding of one); otherwise the sentence is removed and the removal is
   shown on the report. In the first live run this caught the judge writing "85.88 USD" for a 95.88 USD price.
-- **Placeholders are labelled.** Values with `source: "PLACEHOLDER — illustrative value, not verified"` (or market
-  fixture data) carry a yellow badge in every details drawer, and every affected card shows a warning.
+- **Real sources, or clearly synthetic.** The client and his costs are synthetic and labelled „sintetički podaci”.
+  The exchange rate is the NBS middle rate of 26.11.2026; broker fees come from each firm's published tariff, with
+  the document, link and date next to every number. A fee the tariff does not publish is `null` and shown as
+  „nije objavljeno / not published” — never 0 and never an estimate — and only firms that publish their share-buying
+  fees get a computed cost.
+- **Licence first.** If the cheapest broker is not licensed in Serbia, the broker card says so in its headline and
+  names the cheapest licensed broker with a verified tariff.
 - **Everything is inspectable.** All input data is committed in [`data/`](data/) and described in
   **[`data/README.md`](data/README.md)**. The app's **Data & sources** page shows the synthetic statement by month and
   category, every transaction with its price source, unit prices, fixed costs and plan, FX rates, broker fees, the
-  portfolio and the market snapshot, each labelled *synthetic*, *placeholder*, *public* or *client input*, with a link
+  portfolio and the market snapshot, each labelled *synthetic*, *public* or *client input*, with a link
   to the raw JSON. Each report card links to the data behind it.
 - The disclaimer (sr + en) is on every card, every chat answer, the CLI output, and always visible in the web footer.
 
@@ -162,10 +167,10 @@ routing switch; adding an agent adds a domain.
 | File | What | Kind |
 |------|------|------|
 | `data/avatar.json` | Demo client "Marko", IT employee in Belgrade: salary 215,000 RSD, fixed costs 108,300, variable plan 42,000 RSD/month | Synthetic |
-| `data/statement.json` | 87 transactions, 2026-09-01 → 2026-11-20 (expensive / cheap / normal month), seed 42, `npm run gen:statement` | Synthetic (amounts = quantity × placeholder price) |
-| `data/prices.json` | 25 unit prices (food, services) — target source: RZS average retail prices | Placeholder |
-| `data/fx.json` | RSD per USD / EUR — target source: NBS middle rate | Placeholder |
-| `data/brokers.json` | Raiffeisen mTrader, Ilirika, Kapital RS, XTB: licence and fund facts, fee rules with `sourceUrl` | Public facts + placeholder fees |
+| `data/statement.json` | 87 transactions, 2026-09-01 → 2026-11-20 (expensive / cheap / normal month), seed 42, `npm run gen:statement` | Synthetic (amounts = quantity × synthetic price) |
+| `data/prices.json` | 25 unit prices (food, services) for the fictional client | Synthetic |
+| `data/fx.json` | NBS middle rate 26.11.2026: 1 EUR = 117.6432 RSD, 1 USD = 107.3093 RSD | Public |
+| `data/brokers.json` | Raiffeisen, Ilirika, Kapital RS, XTB: licence, fund, fees from each published tariff (`null` = not published) | Public |
 | `data/portfolio.json` | 3 demo positions | Client input (demo) |
 | `data/market-snapshot/` | 12 US stocks × 100 daily bars, Alpha Vantage, fetched 2026-11-23 | Public |
 

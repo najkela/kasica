@@ -13,16 +13,27 @@ export type Avatar = AvatarData & {
 
 export type Prices = PricesData;
 
+type Fee = Sourced<number | null> & { sourceUrl?: string | null };
+/** published = the firm publishes the fee; max_only = only upper limits are published; not_offered = no share buying. */
+export type FeeStatus = 'published' | 'max_only' | 'not_offered';
+
 export type Broker = {
   id: string;
   name: string;
   type: string;
   regulator: string;
+  feeStatus: FeeStatus;
+  feeNote: string;
+  tariff: { title: string; url: string; validFrom: string };
   licensedInSerbia: Sourced<boolean>;
   investorProtectionFund: Sourced<boolean | null>;
-  commission: { percent: Sourced<number> & { sourceUrl?: string | null }; minimum: Sourced<number> & { sourceUrl?: string | null }; currency: 'EUR' | 'USD' | 'RSD' };
-  custodyFeeMonthly: { amount: Sourced<number> & { sourceUrl?: string | null }; currency: 'EUR' | 'USD' | 'RSD' };
-  fxConversionPct: Sourced<number> & { sourceUrl?: string | null };
+  offersShareTrading: Sourced<boolean>;
+  commission: { percent: Fee; minimum: Fee; currency: 'EUR' | 'USD' | 'RSD'; freeUpToMonthlyTurnover?: Fee };
+  maxCommission?: { percent: Fee; minimum: Fee; currency: 'EUR' | 'USD' | 'RSD' };
+  /** Annual custody / account maintenance fee, % of portfolio value (null = not published). */
+  custodyAnnualPct: Fee & { plusVat?: boolean };
+  maxCustodyPct?: Fee;
+  fxConversionPct: Fee;
   usefulTools: string[];
   riskyTools: string[];
 };

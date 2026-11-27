@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { loadData } from '../src/data/load.js';
 import { createKasica } from '../src/runtime/kasica.js';
+import { fixtureData } from './fixture-data.js';
 
 describe('cross-checks (integration)', () => {
   it('agent 1 rejects one candidate for money, agent 3 one for cost; agent 5 applies both', async () => {
-    const base = loadData({ market: 'fixture' });
+    const base = fixtureData();
     // Only the Serbia-licensed brokers (minimum commissions of 8–10 EUR) → small positions cost > 3%.
     const data = { ...base, brokers: base.brokers.filter((b) => b.id !== 'xtb') };
     const k = createKasica({ logDir: null, data });
@@ -36,7 +37,7 @@ describe('cross-checks (integration)', () => {
   });
 
   it('with the default broker list (XTB 0.5%) nothing is rejected for cost; budget verdicts still apply', async () => {
-    const data = loadData({ market: 'fixture' });
+    const data = fixtureData();
     const k = createKasica({ logDir: null, data });
     await k.requestReport();
     expect(k.state.rejections.filter((r) => r.by === 'brokers')).toEqual([]);

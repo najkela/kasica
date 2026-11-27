@@ -6,7 +6,7 @@ import {
   projectedFreeCapital, spendVsPlan,
 } from '../src/tools/budget.js';
 import { createKasica } from '../src/runtime/kasica.js';
-import { isPlaceholderSource } from '../src/types.js';
+import { isFixtureSource } from '../src/types.js';
 
 const data = loadData({ market: 'fixture' });
 const input = { avatar: data.avatar, statement: data.statement };
@@ -17,7 +17,7 @@ describe('agent 1 tools (statement seed 42, today 2026-11-20)', () => {
   it('account balance = opening + 3 salaries − fixed − variable', () => {
     // 120,000 + 3×215,000 − (2×108,300 + 90,300 paid in Nov) − (85,805 + 36,758 + 35,658)
     expect(accountBalance(input).value).toBe(299_879);
-    expect(accountBalance(input).source).toMatch(/^Kasica calc: .*PLACEHOLDER/);
+    expect(accountBalance(input).source).toMatch(/^Kasica calc: .*Synthetic demo price/);
   });
 
   it('fixed costs paid this month: all but the loan (due on the 25th)', () => {
@@ -84,7 +84,8 @@ describe('agent 1 tools (statement seed 42, today 2026-11-20)', () => {
       }
     };
     walk(b);
-    expect(isPlaceholderSource(b.projectedFreeCapital.source)).toBe(true);
+    expect(isFixtureSource(b.projectedFreeCapital.source)).toBe(false);
+    expect(b.projectedFreeCapital.source).toMatch(/Synthetic/);
   });
 });
 

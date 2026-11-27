@@ -3,15 +3,15 @@ export type Sourced<T> = { value: T; source: string; asOf: string };
 export type Currency = 'RSD' | 'USD' | 'EUR';
 export type Lang = 'sr' | 'en';
 
-export const PLACEHOLDER_SOURCE = 'PLACEHOLDER — illustrative value, not verified';
 export const FIXTURE_SOURCE = 'FIXTURE — not real market data';
 
 export function sourced<T>(value: T, source: string, asOf: string): Sourced<T> {
   return { value, source, asOf };
 }
 
-export function isPlaceholderSource(source: string): boolean {
-  return source.includes('PLACEHOLDER') || source.includes('FIXTURE');
+/** Generated market data (used only when the Alpha Vantage snapshot is missing) — flagged in the UI. */
+export function isFixtureSource(source: string): boolean {
+  return source.includes('FIXTURE');
 }
 
 export type Settings = { lang: Lang; livingCurrency: Currency; investCurrency: Currency };
@@ -68,19 +68,39 @@ export type Candidate = {
 export type Rejection = { symbol: string; by: 'budget' | 'brokers'; reason: string; reportId: string; version?: number };
 
 // ---------- Agent 3 ----------
-export type TradeCost = { tradeAmount: Sourced<number>; cost: Sourced<number>; costPct: Sourced<number>; currency: Currency };
+/** `fxFeeNotPublished`: the broker does not publish an FX conversion fee, so `cost` is the commission only. */
+export type TradeCost = { tradeAmount: Sourced<number>; cost: Sourced<number>; costPct: Sourced<number>; currency: Currency; fxFeeNotPublished?: boolean };
+export type FeeStatus = 'published' | 'max_only' | 'not_offered';
 export type BrokerResult = {
   id: string;
   name: string;
   type: string;
   regulator: string;
-  investorProtectionFund: Sourced<boolean>;
+  feeStatus: FeeStatus;
+  feeNote: string;
+  tariff: { title: string; url: string; validFrom: string };
+  licensedInSerbia: Sourced<boolean>;
+  investorProtectionFund: Sourced<boolean | null>;
+  offersShareTrading: Sourced<boolean>;
+  commissionPercent: Sourced<number | null>;
+  commissionMinimum: Sourced<number | null> & { currency: Currency };
+  custodyAnnualPct: Sourced<number | null> & { plusVat?: boolean };
+  fxConversionPct: Sourced<number | null>;
+  /** Empty when the broker does not publish its share-buying fees. */
   sampleCosts: TradeCost[];
   usefulTools: string[];
   riskyTools: string[];
   comment: string;
 };
-export type CandidateCost = { symbol: string; brokerId: string; brokerName: string; cost: TradeCost };
+export type CandidateCost = {
+  symbol: string;
+  brokerId: string;
+  brokerName: string;
+  licensedInSerbia: boolean;
+  cost: TradeCost;
+  /** Cheapest broker licensed in Serbia with published fees, when the cheapest overall is not licensed. */
+  licensedAlternative?: { brokerId: string; brokerName: string; cost: TradeCost };
+};
 
 // ---------- Agent 4 ----------
 export type PositionPL = {

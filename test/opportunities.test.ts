@@ -4,8 +4,9 @@ import { createKasica } from '../src/runtime/kasica.js';
 import { allocation } from '../src/tools/allocation.js';
 import { analyseAll, sizeCandidates } from '../src/tools/market.js';
 import { FIXTURE_SOURCE } from '../src/types.js';
+import { fixtureData } from './fixture-data.js';
 
-const data = loadData({ market: 'fixture' });
+const data = fixtureData();
 const free = { value: 113_750, source: 'test', asOf: '2026-11-20' };
 
 describe('agent 2 tools', () => {

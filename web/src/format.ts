@@ -6,4 +6,5 @@ export function fmtNum(v: number, lang: Lang, maxDigits = 2): string {
   return v.toLocaleString(locale(lang), { maximumFractionDigits: maxDigits });
 }
 
-export const isPlaceholder = (source?: string) => !!source && /PLACEHOLDER|FIXTURE/.test(source);
+/** Generated market data (only when the Alpha Vantage snapshot is missing). */
+export const isPlaceholder = (source?: string) => !!source && /FIXTURE/.test(source);

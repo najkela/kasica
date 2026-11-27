@@ -1,203 +1,274 @@
 {
-  "note": "Public information only. Fees are illustrative placeholders, not verified; check each sourceUrl. No legal or tax interpretation.",
+  "note": "Public information only, as published by each firm on the date given. A fee that the source does not publish is null (not 0, not an estimate). No legal or tax interpretation.",
   "brokers": [
     {
       "id": "raiffeisen",
-      "name": "Raiffeisen banka a.d. Beograd (mTrader)",
-      "type": "Bank trading app (also for non-clients who open RSD and FX accounts)",
-      "regulator": "Komisija za hartije od vrednosti / NBS (bank)",
+      "name": "Raiffeisen banka a.d. Beograd",
+      "type": "Bank; securities accounts and brokerage for foreign shares (the bank's mTrader app is not mentioned in the tariff)",
+      "regulator": "Narodna banka Srbije (bank) / Komisija za hartije od vrednosti",
+      "feeStatus": "published",
+      "feeNote": "Tariff 2.2: buying and settling securities on US, German and Austrian markets. The same figures appear in the tariff in force from 03.12.2026.",
+      "tariff": {
+        "title": "Raiffeisen banka, Tarifa naknada i troškova za fizička lica – Standard, primena od 14.07.2026",
+        "url": "https://www.raiffeisenbank.rs/content/dam/rbi/retail/eu/rs/common/tarife-i-pregled-usluga/tarife/stanovnistvo/tarife-naknada-i-tro%C5%A1kova-banke-za-usluge-fizi%C4%8Dkim-licima-standard/tarife-stanovnistvo-standard-15.pdf.coredownload.pdf",
+        "validFrom": "2026-07-14"
+      },
       "licensedInSerbia": {
         "value": true,
-        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
+        "source": "Team research brief (not independently verified) — bank licensed by NBS",
         "asOf": "2026-11-20"
       },
       "investorProtectionFund": {
         "value": true,
-        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
+        "source": "Team research brief (not independently verified)",
         "asOf": "2026-11-20"
+      },
+      "offersShareTrading": {
+        "value": true,
+        "source": "Raiffeisen banka, Tarifa naknada i troškova za fizička lica – Standard, primena od 14.07.2026, Inostrane hartije 2.2",
+        "asOf": "2026-07-14",
+        "sourceUrl": "https://www.raiffeisenbank.rs/content/dam/rbi/retail/eu/rs/common/tarife-i-pregled-usluga/tarife/stanovnistvo/tarife-naknada-i-tro%C5%A1kova-banke-za-usluge-fizi%C4%8Dkim-licima-standard/tarife-stanovnistvo-standard-15.pdf.coredownload.pdf"
       },
       "commission": {
         "percent": {
-          "value": 0.35,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": "https://www.raiffeisenbank.rs"
+          "value": 0.5,
+          "source": "Raiffeisen banka, Tarifa naknada i troškova za fizička lica – Standard, primena od 14.07.2026, Inostrane hartije 2.2 (tržišta SAD, Nemačke i Austrije)",
+          "asOf": "2026-07-14",
+          "sourceUrl": "https://www.raiffeisenbank.rs/content/dam/rbi/retail/eu/rs/common/tarife-i-pregled-usluga/tarife/stanovnistvo/tarife-naknada-i-tro%C5%A1kova-banke-za-usluge-fizi%C4%8Dkim-licima-standard/tarife-stanovnistvo-standard-15.pdf.coredownload.pdf"
         },
         "minimum": {
-          "value": 9,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": "https://www.raiffeisenbank.rs"
+          "value": 10,
+          "source": "Raiffeisen banka, Tarifa naknada i troškova za fizička lica – Standard, primena od 14.07.2026, Inostrane hartije 2.2 (min EUR 10)",
+          "asOf": "2026-07-14",
+          "sourceUrl": "https://www.raiffeisenbank.rs/content/dam/rbi/retail/eu/rs/common/tarife-i-pregled-usluga/tarife/stanovnistvo/tarife-naknada-i-tro%C5%A1kova-banke-za-usluge-fizi%C4%8Dkim-licima-standard/tarife-stanovnistvo-standard-15.pdf.coredownload.pdf"
         },
         "currency": "EUR"
       },
-      "custodyFeeMonthly": {
-        "amount": {
-          "value": 2,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": "https://www.raiffeisenbank.rs"
-        },
-        "currency": "EUR"
+      "custodyAnnualPct": {
+        "value": 0.5,
+        "source": "Raiffeisen banka, Tarifa naknada i troškova za fizička lica – Standard, primena od 14.07.2026, Inostrane hartije 1.4 (akcije i ETF, portfelj < EUR 99.999)",
+        "asOf": "2026-07-14",
+        "sourceUrl": "https://www.raiffeisenbank.rs/content/dam/rbi/retail/eu/rs/common/tarife-i-pregled-usluga/tarife/stanovnistvo/tarife-naknada-i-tro%C5%A1kova-banke-za-usluge-fizi%C4%8Dkim-licima-standard/tarife-stanovnistvo-standard-15.pdf.coredownload.pdf",
+        "plusVat": true
       },
       "fxConversionPct": {
-        "value": 0.5,
-        "source": "PLACEHOLDER — illustrative value, not verified",
-        "asOf": "2026-11-20",
-        "sourceUrl": "https://www.raiffeisenbank.rs"
+        "value": null,
+        "source": "Not published in the source (Raiffeisen banka, Tarifa naknada i troškova za fizička lica – Standard, primena od 14.07.2026, odeljak Inostrane hartije)",
+        "asOf": "2026-07-14",
+        "sourceUrl": "https://www.raiffeisenbank.rs/content/dam/rbi/retail/eu/rs/common/tarife-i-pregled-usluga/tarife/stanovnistvo/tarife-naknada-i-tro%C5%A1kova-banke-za-usluge-fizi%C4%8Dkim-licima-standard/tarife-stanovnistvo-standard-15.pdf.coredownload.pdf"
       },
       "usefulTools": [
-        "stop-loss orders",
-        "bank app integration (RSD and FX accounts)"
+        "securities account at a bank",
+        "income from foreign securities paid to a Raiffeisen account"
       ],
       "riskyTools": []
     },
     {
       "id": "ilirika",
       "name": "Ilirika Investments a.d. Beograd",
-      "type": "Broker-dealer",
-      "regulator": "Komisija za hartije od vrednosti (licensed)",
+      "type": "Broker-dealer (trading on foreign exchanges approved in 2010)",
+      "regulator": "Komisija za hartije od vrednosti",
+      "feeStatus": "max_only",
+      "feeNote": "The price list gives only upper limits for foreign markets (up to 6%, at least 1,800 RSD per order; custody up to 0.20%). The actual fee is agreed by contract and is not published, so Kasica does not compute a cost.",
+      "tariff": {
+        "title": "ILIRIKA Investments, Pravilnik o tarifi od 04.03.2024, čl. 7",
+        "url": "https://www.ilirika.rs/files/pravilnik-o-tarifi-ilirika",
+        "validFrom": "2024-03-04"
+      },
       "licensedInSerbia": {
         "value": true,
-        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
-        "asOf": "2026-11-20"
+        "source": "ilirika.rs (o-ilirici): approved for trading on foreign exchanges; tariff filed with Komisija za HoV 06.03.2024",
+        "asOf": "2024-03-06",
+        "sourceUrl": "https://www.ilirika.rs/o-ilirici"
       },
       "investorProtectionFund": {
         "value": true,
-        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
+        "source": "Team research brief (not independently verified)",
         "asOf": "2026-11-20"
+      },
+      "offersShareTrading": {
+        "value": true,
+        "source": "ILIRIKA Investments, Pravilnik o tarifi od 04.03.2024, čl. 7",
+        "asOf": "2024-03-04",
+        "sourceUrl": "https://www.ilirika.rs/files/pravilnik-o-tarifi-ilirika"
       },
       "commission": {
         "percent": {
-          "value": 0.3,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": "https://www.ilirika.rs"
+          "value": null,
+          "source": "Not published in the source (ILIRIKA Investments, Pravilnik o tarifi od 04.03.2024, čl. 7 — only a maximum is given)",
+          "asOf": "2024-03-04",
+          "sourceUrl": "https://www.ilirika.rs/files/pravilnik-o-tarifi-ilirika"
         },
         "minimum": {
-          "value": 8,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": "https://www.ilirika.rs"
+          "value": null,
+          "source": "Not published in the source (ILIRIKA Investments, Pravilnik o tarifi od 04.03.2024, čl. 7 — only a maximum is given)",
+          "asOf": "2024-03-04",
+          "sourceUrl": "https://www.ilirika.rs/files/pravilnik-o-tarifi-ilirika"
         },
-        "currency": "EUR"
+        "currency": "RSD"
       },
-      "custodyFeeMonthly": {
-        "amount": {
-          "value": 1.5,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": "https://www.ilirika.rs"
+      "maxCommission": {
+        "percent": {
+          "value": 6,
+          "source": "ILIRIKA Investments, Pravilnik o tarifi od 04.03.2024, čl. 7 (maksimalna provizija do 6%)",
+          "asOf": "2024-03-04",
+          "sourceUrl": "https://www.ilirika.rs/files/pravilnik-o-tarifi-ilirika"
         },
-        "currency": "EUR"
+        "minimum": {
+          "value": 1800,
+          "source": "ILIRIKA Investments, Pravilnik o tarifi od 04.03.2024, čl. 7 (ne manje od 1.800 dinara po nalogu)",
+          "asOf": "2024-03-04",
+          "sourceUrl": "https://www.ilirika.rs/files/pravilnik-o-tarifi-ilirika"
+        },
+        "currency": "RSD"
+      },
+      "custodyAnnualPct": {
+        "value": null,
+        "source": "Not published in the source (ILIRIKA Investments, Pravilnik o tarifi od 04.03.2024, čl. 7 — only a maximum of 0.20% is given)",
+        "asOf": "2024-03-04",
+        "sourceUrl": "https://www.ilirika.rs/files/pravilnik-o-tarifi-ilirika"
+      },
+      "maxCustodyPct": {
+        "value": 0.2,
+        "source": "ILIRIKA Investments, Pravilnik o tarifi od 04.03.2024, čl. 7 (čuvanje do 0,20%, min 100 RSD mesečno)",
+        "asOf": "2024-03-04",
+        "sourceUrl": "https://www.ilirika.rs/files/pravilnik-o-tarifi-ilirika"
       },
       "fxConversionPct": {
-        "value": 0.4,
-        "source": "PLACEHOLDER — illustrative value, not verified",
-        "asOf": "2026-11-20",
-        "sourceUrl": "https://www.ilirika.rs"
+        "value": null,
+        "source": "Not published in the source (ILIRIKA Investments, Pravilnik o tarifi od 04.03.2024, čl. 7)",
+        "asOf": "2024-03-04",
+        "sourceUrl": "https://www.ilirika.rs/files/pravilnik-o-tarifi-ilirika"
       },
       "usefulTools": [
-        "stop-loss orders",
-        "education / research"
+        "ILIRIKA Online platform"
       ],
       "riskyTools": []
     },
     {
       "id": "kapitalrs",
       "name": "Kapital RS Inc. a.d. Beograd",
-      "type": "Broker-dealer",
-      "regulator": "Komisija za hartije od vrednosti (supervised)",
+      "type": "Investment firm: investment advice and ancillary services; does not hold client money; order execution by Fortrade Ltd (FCA, UK)",
+      "regulator": "Komisija za hartije od vrednosti (investment advice licence)",
+      "feeStatus": "not_offered",
+      "feeNote": "Not a broker for buying shares: licensed for investment advice and ancillary services, not authorised to hold clients' financial instruments or money; trading runs on Fortrade's platform (CFDs).",
+      "tariff": {
+        "title": "Kapital RS Inc. a.d., stranica Regulativa (kapitalrs.com)",
+        "url": "https://www.kapitalrs.com/kapitalrs/kapitalrs-regulativa/",
+        "validFrom": "2016-11-22"
+      },
       "licensedInSerbia": {
         "value": true,
-        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
-        "asOf": "2026-11-20"
+        "source": "Kapital RS Inc. a.d., stranica Regulativa (kapitalrs.com): dozvola 5/0-02-672/18-16 za investiciono savetovanje i dodatne usluge",
+        "asOf": "2016-11-22",
+        "sourceUrl": "https://www.kapitalrs.com/kapitalrs/kapitalrs-regulativa/"
       },
       "investorProtectionFund": {
         "value": null,
-        "source": "PLACEHOLDER — illustrative value, not verified",
-        "asOf": "2026-11-20",
-        "note": "Not stated in the team brief — fill in"
+        "source": "Not published in the source (Kapital RS Inc. a.d., stranica Regulativa (kapitalrs.com))",
+        "asOf": "2026-11-27",
+        "sourceUrl": "https://www.kapitalrs.com/kapitalrs/kapitalrs-regulativa/"
+      },
+      "offersShareTrading": {
+        "value": false,
+        "source": "Kapital RS Inc. a.d., stranica Regulativa (kapitalrs.com): nije ovlašćeno da drži finansijske instrumente i novčana sredstva klijenata",
+        "asOf": "2026-11-27",
+        "sourceUrl": "https://www.kapitalrs.com/kapitalrs/kapitalrs-regulativa/"
       },
       "commission": {
         "percent": {
-          "value": 0.25,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": null
+          "value": null,
+          "source": "Not published in the source (Kapital RS Inc. a.d., stranica Regulativa (kapitalrs.com))",
+          "asOf": "2026-11-27",
+          "sourceUrl": "https://www.kapitalrs.com/kapitalrs/kapitalrs-regulativa/"
         },
         "minimum": {
-          "value": 10,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": null
+          "value": null,
+          "source": "Not published in the source (Kapital RS Inc. a.d., stranica Regulativa (kapitalrs.com))",
+          "asOf": "2026-11-27",
+          "sourceUrl": "https://www.kapitalrs.com/kapitalrs/kapitalrs-regulativa/"
         },
         "currency": "EUR"
       },
-      "custodyFeeMonthly": {
-        "amount": {
-          "value": 2,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": null
-        },
-        "currency": "EUR"
+      "custodyAnnualPct": {
+        "value": null,
+        "source": "Not published in the source (Kapital RS Inc. a.d., stranica Regulativa (kapitalrs.com))",
+        "asOf": "2026-11-27",
+        "sourceUrl": "https://www.kapitalrs.com/kapitalrs/kapitalrs-regulativa/"
       },
       "fxConversionPct": {
-        "value": 0.4,
-        "source": "PLACEHOLDER — illustrative value, not verified",
-        "asOf": "2026-11-20",
-        "sourceUrl": null
+        "value": null,
+        "source": "Not published in the source (Kapital RS Inc. a.d., stranica Regulativa (kapitalrs.com))",
+        "asOf": "2026-11-27",
+        "sourceUrl": "https://www.kapitalrs.com/kapitalrs/kapitalrs-regulativa/"
       },
-      "usefulTools": [
-        "stop-loss orders"
-      ],
-      "riskyTools": []
+      "usefulTools": [],
+      "riskyTools": [
+        "CFDs with leverage (Fortrade platform)"
+      ]
     },
     {
       "id": "xtb",
       "name": "XTB",
-      "type": "Foreign online broker",
-      "regulator": "Not licensed by the Serbian Securities Commission (foreign regulators)",
+      "type": "Foreign online broker (XTB International Limited, FSC Belize, for clients outside the EU/UK)",
+      "regulator": "FSC Belize — not licensed by the Serbian Securities Commission",
+      "feeStatus": "published",
+      "feeNote": "Shares and ETFs: free up to 100,000 EUR monthly turnover, above that 0.2% (min 10 EUR); currency conversion 0.5%; account maintenance free.",
+      "tariff": {
+        "title": "XTB International, Account information (xtb.com/int)",
+        "url": "https://www.xtb.com/int/trading-services/account-information",
+        "validFrom": "2026-11-27"
+      },
       "licensedInSerbia": {
         "value": false,
-        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register",
-        "asOf": "2026-11-20"
+        "source": "XTB International, Account information (xtb.com/int): regulated by FSC Belize; Team research brief (not independently verified)",
+        "asOf": "2026-11-27",
+        "sourceUrl": "https://www.xtb.com/int/trading-services/account-information"
       },
       "investorProtectionFund": {
         "value": false,
-        "source": "Team brief (SPEC.md §3) — verify on the official site / Komisija za hartije od vrednosti register (Serbian fund)",
-        "asOf": "2026-11-20"
+        "source": "Not a Serbian licensed firm, so not in the Serbian investor protection fund (Team research brief (not independently verified))",
+        "asOf": "2026-11-27",
+        "sourceUrl": "https://www.xtb.com/int/trading-services/account-information"
+      },
+      "offersShareTrading": {
+        "value": true,
+        "source": "XTB International, Account information (xtb.com/int): Stocks and ETFs",
+        "asOf": "2026-11-27",
+        "sourceUrl": "https://www.xtb.com/int/trading-services/account-information"
       },
       "commission": {
         "percent": {
-          "value": 0,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": "https://www.xtb.com"
+          "value": 0.2,
+          "source": "XTB International, Account information (xtb.com/int): above 100,000 EUR monthly turnover 0.2%",
+          "asOf": "2026-11-27",
+          "sourceUrl": "https://www.xtb.com/int/trading-services/account-information"
         },
         "minimum": {
-          "value": 0,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": "https://www.xtb.com"
+          "value": 10,
+          "source": "XTB International, Account information (xtb.com/int): min. 10 EUR (above the free turnover)",
+          "asOf": "2026-11-27",
+          "sourceUrl": "https://www.xtb.com/int/trading-services/account-information"
         },
-        "currency": "EUR"
+        "currency": "EUR",
+        "freeUpToMonthlyTurnover": {
+          "value": 100000,
+          "source": "XTB International, Account information (xtb.com/int): Stocks and ETFs investing commission free for monthly turnover up to 100 000 EUR",
+          "asOf": "2026-11-27",
+          "sourceUrl": "https://www.xtb.com/int/trading-services/account-information"
+        }
       },
-      "custodyFeeMonthly": {
-        "amount": {
-          "value": 0,
-          "source": "PLACEHOLDER — illustrative value, not verified",
-          "asOf": "2026-11-20",
-          "sourceUrl": "https://www.xtb.com"
-        },
-        "currency": "EUR"
+      "custodyAnnualPct": {
+        "value": 0,
+        "source": "XTB International, Account information (xtb.com/int): Account opening and maintenance — Free",
+        "asOf": "2026-11-27",
+        "sourceUrl": "https://www.xtb.com/int/trading-services/account-information"
       },
       "fxConversionPct": {
         "value": 0.5,
-        "source": "PLACEHOLDER — illustrative value, not verified",
-        "asOf": "2026-11-20",
-        "sourceUrl": "https://www.xtb.com"
+        "source": "XTB International, Account information (xtb.com/int): Currency conversion fee 0.5%",
+        "asOf": "2026-11-27",
+        "sourceUrl": "https://www.xtb.com/int/trading-services/account-information"
       },
       "usefulTools": [
         "stop-loss orders",

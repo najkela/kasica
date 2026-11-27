@@ -1,6 +1,6 @@
 import type { Avatar } from '../data/load.js';
 import { VARIABLE_CATEGORIES, type Statement, type Transaction } from '../data/statement.js';
-import { isPlaceholderSource, PLACEHOLDER_SOURCE, type BudgetResult, type CategoryStatus, type Sourced } from '../types.js';
+import { type BudgetResult, type CategoryStatus, type Sourced } from '../types.js';
 import { derived, round, rule } from './sourcing.js';
 
 export type BudgetInput = { avatar: Avatar; statement: Statement; today?: string };
@@ -9,8 +9,8 @@ export const BUFFER_RULE = rule(1, 'keep one month of fixed + planned variable c
 
 /** Source of anything summed from the statement; carries the placeholder marker of the unit prices behind it. */
 export function statementSource(st: Statement): Sourced<number> {
-  const placeholder = st.transactions.some((t) => isPlaceholderSource(t.priceSource));
-  return { value: 0, source: `statement.json (${st.source})${placeholder ? `; unit prices: ${PLACEHOLDER_SOURCE}` : ''}`, asOf: st.asOf };
+  const synthetic = st.transactions.some((t) => t.priceSource.includes('Synthetic demo price'));
+  return { value: 0, source: `statement.json (${st.source})${synthetic ? '; unit prices: Synthetic demo price (fictional client)' : ''}`, asOf: st.asOf };
 }
 const STATEMENT_SRC = statementSource;
 

@@ -1,15 +1,15 @@
 {
-  "note": "RSD per 1 unit of foreign currency. Target source: NBS srednji kurs on the report date.",
-  "USD": {
-    "value": 101.85,
-    "source": "PLACEHOLDER — illustrative value, not verified",
-    "asOf": "2026-11-20",
-    "target": "NBS srednji kurs, <date>"
-  },
+  "note": "RSD per 1 unit of foreign currency: NBS official middle rate (zvanični srednji kurs) for 26.11.2026.",
   "EUR": {
-    "value": 117.18,
-    "source": "PLACEHOLDER — illustrative value, not verified",
-    "asOf": "2026-11-20",
-    "target": "NBS srednji kurs, <date>"
+    "value": 117.6432,
+    "source": "NBS zvanični srednji kurs 26.11.2026, kako ga prenosi Telegraf Biznis/Tanjug (nbs.rs nije bio dostupan za direktnu proveru)",
+    "asOf": "2026-11-26",
+    "sourceUrl": "https://biznis.telegraf.rs/info-biz/4440046-nbs-objavila-brojke-ovo-je-danasnji-srednji-kurs-dinara-26-novembar"
+  },
+  "USD": {
+    "value": 107.3093,
+    "source": "NBS zvanični srednji kurs 26.11.2026, kako ga prenosi Telegraf Biznis/Tanjug (nbs.rs nije bio dostupan za direktnu proveru)",
+    "asOf": "2026-11-26",
+    "sourceUrl": "https://biznis.telegraf.rs/info-biz/4440046-nbs-objavila-brojke-ovo-je-danasnji-srednji-kurs-dinara-26-novembar"
   }
 }

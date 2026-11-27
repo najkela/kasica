@@ -269,7 +269,9 @@ function mockComments(inputs: { lang: 'sr' | 'en'; missingAgents: string[] }): R
     opportunities: en
       ? 'Candidates passed the budget and broker-cost checks of the other agents before reaching you.'
       : 'Kandidati su prošli proveru budžeta i troškova brokera kod drugih agenata pre nego što su stigli do vas.',
-    broker: en ? 'Fees are public placeholders until the team confirms them.' : 'Naknade su javni privremeni podaci dok ih tim ne potvrdi.',
+    broker: en
+      ? 'Fees come from the brokers’ published tariffs; a fee a broker does not publish is shown as not published.'
+      : 'Naknade su iz objavljenih tarifa brokera; naknada koju broker ne objavljuje prikazana je kao „nije objavljeno”.',
     portfolio: en ? 'Profit and loss use the latest market snapshot.' : 'Dobit i gubitak su izračunati iz poslednjeg tržišnog snimka.',
     main: missing
       ? en
