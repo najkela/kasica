@@ -5,17 +5,17 @@
   "currency": "RSD",
   "monthlyNetSalary": {
     "value": 215000,
-    "source": "Synthetic demo avatar (Kasica test data)",
+    "source": "Synthetic demo avatar (Kasica demo data)",
     "asOf": "2026-11-01"
   },
   "salaryDay": {
     "value": 5,
-    "source": "Synthetic demo avatar (Kasica test data)",
+    "source": "Synthetic demo avatar (Kasica demo data)",
     "asOf": "2026-11-01"
   },
   "openingBalance": {
     "value": 120000,
-    "source": "Synthetic demo avatar (Kasica test data)",
+    "source": "Synthetic demo avatar (Kasica demo data)",
     "asOf": "2026-09-01",
     "note": "Account balance on 2026-09-01, before the statement starts"
   },
@@ -25,12 +25,12 @@
       "name": "Kirija (stan, Vračar)",
       "amount": {
         "value": 70000,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "dueDay": {
         "value": 1,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     },
@@ -39,12 +39,12 @@
       "name": "Komunalije i struja",
       "amount": {
         "value": 12500,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "dueDay": {
         "value": 10,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     },
@@ -53,12 +53,12 @@
       "name": "Telefon i internet",
       "amount": {
         "value": 4600,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "dueDay": {
         "value": 12,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     },
@@ -67,12 +67,12 @@
       "name": "Rata keš kredita",
       "amount": {
         "value": 18000,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "dueDay": {
         "value": 25,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     },
@@ -81,12 +81,12 @@
       "name": "Pretplate (striming, cloud)",
       "amount": {
         "value": 3200,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "dueDay": {
         "value": 15,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     }
@@ -97,7 +97,7 @@
       "name": "Hrana i suplementi",
       "plan": {
         "value": 24000,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     },
@@ -106,7 +106,7 @@
       "name": "Teretana",
       "plan": {
         "value": 5500,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     },
@@ -115,7 +115,7 @@
       "name": "Komfor (masaža, kozmetika)",
       "plan": {
         "value": 3000,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     },
@@ -124,7 +124,7 @@
       "name": "Zabava i izlasci",
       "plan": {
         "value": 5500,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     },
@@ -133,7 +133,7 @@
       "name": "Prevoz",
       "plan": {
         "value": 4000,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       }
     }
@@ -143,7 +143,7 @@
       "product": "chicken_breast",
       "monthlyQuantity": {
         "value": 6,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "kg"
@@ -152,7 +152,7 @@
       "product": "eggs_10",
       "monthlyQuantity": {
         "value": 9,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "pack of 10"
@@ -161,7 +161,7 @@
       "product": "oats",
       "monthlyQuantity": {
         "value": 3,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "kg"
@@ -170,7 +170,7 @@
       "product": "rice",
       "monthlyQuantity": {
         "value": 3,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "kg"
@@ -179,7 +179,7 @@
       "product": "greek_yogurt",
       "monthlyQuantity": {
         "value": 12,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "cup 0.5 kg"
@@ -188,7 +188,7 @@
       "product": "cottage_cheese",
       "monthlyQuantity": {
         "value": 6,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "pack 0.25 kg"
@@ -197,7 +197,7 @@
       "product": "broccoli",
       "monthlyQuantity": {
         "value": 4,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "kg"
@@ -206,7 +206,7 @@
       "product": "bananas",
       "monthlyQuantity": {
         "value": 4,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "kg"
@@ -215,7 +215,7 @@
       "product": "tuna_can",
       "monthlyQuantity": {
         "value": 8,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "can 160 g"
@@ -224,7 +224,7 @@
       "product": "olive_oil",
       "monthlyQuantity": {
         "value": 1,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "l"
@@ -233,7 +233,7 @@
       "product": "whey_protein",
       "monthlyQuantity": {
         "value": 1,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "kg"
@@ -242,7 +242,7 @@
       "product": "creatine",
       "monthlyQuantity": {
         "value": 0.25,
-        "source": "Synthetic demo avatar (Kasica test data)",
+        "source": "Synthetic demo avatar (Kasica demo data)",
         "asOf": "2026-11-01"
       },
       "unit": "kg"

@@ -7,6 +7,8 @@ answers questions in chat (Latin, Cyrillic or English). Every number comes from 
 Kasica never trades or moves money. Built on [Mozaik](https://docs.jigjoy.ai) (`@mozaik-ai/core`) for the JigJoy
 Black Friday AI Hackathon, finance track.
 
+**Demo video (2 min, Serbian subtitles):** https://youtu.be/jgd3iy_Leu8
+
 ![Kasica: free capital, the five-lane agent timeline and the report cards](docs/screenshot.png)
 
 > **Not financial advice.** Synthetic and public data only. / **Ovo nije finansijski savet.**

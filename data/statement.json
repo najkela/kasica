@@ -26,7 +26,7 @@
   ],
   "openingBalance": {
     "value": 120000,
-    "source": "avatar.json openingBalance (Synthetic demo avatar (Kasica test data))",
+    "source": "avatar.json openingBalance (Synthetic demo avatar (Kasica demo data))",
     "asOf": "2026-09-01"
   },
   "transactions": [
@@ -38,10 +38,10 @@
       "direction": "out",
       "amount": {
         "value": 70000,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-09-01"
       },
-      "priceSource": "avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "rent"
     },
     {
@@ -104,10 +104,10 @@
       "direction": "in",
       "amount": {
         "value": 215000,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-09-05"
       },
-      "priceSource": "avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))"
+      "priceSource": "avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica demo data))"
     },
     {
       "id": "t24",
@@ -208,10 +208,10 @@
       "direction": "out",
       "amount": {
         "value": 12500,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-09-10"
       },
-      "priceSource": "avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "utilities"
     },
     {
@@ -235,10 +235,10 @@
       "direction": "out",
       "amount": {
         "value": 4600,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-09-12"
       },
-      "priceSource": "avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "phone"
     },
     {
@@ -288,10 +288,10 @@
       "direction": "out",
       "amount": {
         "value": 3200,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-09-15"
       },
-      "priceSource": "avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "subscriptions"
     },
     {
@@ -458,10 +458,10 @@
       "direction": "out",
       "amount": {
         "value": 18000,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-09-25"
       },
-      "priceSource": "avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "loan"
     },
     {
@@ -511,10 +511,10 @@
       "direction": "out",
       "amount": {
         "value": 70000,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-10-01"
       },
-      "priceSource": "avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "rent"
     },
     {
@@ -603,10 +603,10 @@
       "direction": "in",
       "amount": {
         "value": 215000,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-10-05"
       },
-      "priceSource": "avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))"
+      "priceSource": "avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica demo data))"
     },
     {
       "id": "t44",
@@ -655,10 +655,10 @@
       "direction": "out",
       "amount": {
         "value": 12500,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-10-10"
       },
-      "priceSource": "avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "utilities"
     },
     {
@@ -682,10 +682,10 @@
       "direction": "out",
       "amount": {
         "value": 4600,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-10-12"
       },
-      "priceSource": "avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "phone"
     },
     {
@@ -735,10 +735,10 @@
       "direction": "out",
       "amount": {
         "value": 3200,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-10-15"
       },
-      "priceSource": "avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "subscriptions"
     },
     {
@@ -827,10 +827,10 @@
       "direction": "out",
       "amount": {
         "value": 18000,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-10-25"
       },
-      "priceSource": "avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.loan (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "loan"
     },
     {
@@ -880,10 +880,10 @@
       "direction": "out",
       "amount": {
         "value": 70000,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-11-01"
       },
-      "priceSource": "avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.rent (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "rent"
     },
     {
@@ -920,10 +920,10 @@
       "direction": "in",
       "amount": {
         "value": 215000,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-11-05"
       },
-      "priceSource": "avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica test data))"
+      "priceSource": "avatar.json monthlyNetSalary (Synthetic demo avatar (Kasica demo data))"
     },
     {
       "id": "t71",
@@ -998,10 +998,10 @@
       "direction": "out",
       "amount": {
         "value": 12500,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-11-10"
       },
-      "priceSource": "avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.utilities (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "utilities"
     },
     {
@@ -1051,10 +1051,10 @@
       "direction": "out",
       "amount": {
         "value": 4600,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-11-12"
       },
-      "priceSource": "avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.phone (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "phone"
     },
     {
@@ -1104,10 +1104,10 @@
       "direction": "out",
       "amount": {
         "value": 3200,
-        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+        "source": "Synthetic statement (seed 42); unit price: avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica demo data))",
         "asOf": "2026-11-15"
       },
-      "priceSource": "avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica test data))",
+      "priceSource": "avatar.json fixedCosts.subscriptions (Synthetic demo avatar (Kasica demo data))",
       "fixedId": "subscriptions"
     },
     {

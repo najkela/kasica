@@ -24,7 +24,7 @@ The app reads only these files; it never calls a bank, a broker or (except `npm 
 - Fixed monthly costs (108,300 RSD in total): rent 70,000 · utilities 12,500 · phone & internet 4,600 · cash-loan instalment 18,000 · subscriptions 3,200, each with a due day.
 - Monthly plan per variable category (42,000 RSD in total): food & supplements 24,000 · gym 5,500 · comfort 3,000 · entertainment 5,500 · transport 4,000.
 - Diet shopping list: product id (from `prices.json`) and monthly quantity.
-- Source string in the file: `Synthetic demo avatar (Kasica test data)`. Written by hand by the team.
+- Source string in the file: `Synthetic demo avatar (Kasica demo data)`. Written by hand by the team.
 
 ### `prices.json` — unit prices · **Synthetic** · as of 2026-11-01
 12 food/supplement products (chicken breast, eggs, oats, rice, Greek yogurt, …) and 13 services (gym membership,
