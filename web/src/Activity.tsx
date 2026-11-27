@@ -1,20 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AgentEvent } from './api';
 import type { Strings } from './App';
+import { negotiationStep, type NegRow } from './negotiation';
 
 type Key = 'budget' | 'opportunities' | 'brokers' | 'portfolio' | 'judge';
 type Lane = { status: 'idle' | 'working' | 'done' | 'error' | 'missing'; start?: number; end?: number; tool?: string; tools: number };
 type Row = { at: number; who: string; type: string; detail?: string };
-type NegRow = {
-  at: number;
-  kind: 'proposal' | 'rejected' | 'revised' | 'outcome';
-  who?: string;
-  text: string;
-  ok?: boolean;
-  round?: number;
-  proposals?: { symbol: string; qty: number; amount: number }[];
-  split?: { investable: number; positions: number; perPosition: number };
-};
 type Marker = { lane: Key; at: number; kind: 'ready' | 'reject'; label: string; symbols?: string[]; version?: number };
 
 const KEYS: Key[] = ['budget', 'opportunities', 'brokers', 'portfolio', 'judge'];
@@ -48,19 +39,9 @@ export function useActivity() {
       setLanes(emptyLanes());
       setRows([]);
       setMarkers([]);
-      setNeg([]);
-      sizedVersions.clear();
     }
     // Negotiation between agents 2, 1 and 3 (only proposals sized for the budget take part).
-    if (e.type === 'candidates.ready' && p.sizedForBudget) {
-      sizedVersions.add(p.version);
-      setNeg((n) => [...n, { at, kind: 'proposal', who: 'opportunities', text: '', round: p.round ?? 0, proposals: p.proposals ?? [], split: p.split }]);
-    }
-    if (e.type === 'candidate.rejected' && sizedVersions.has(p.version)) {
-      setNeg((n) => [...n, { at, kind: 'rejected', who: p.by === 'brokers' ? 'brokers' : 'budget', text: `${p.symbol}: ${p.reason ?? ''}` }]);
-    }
-    if (e.type === 'candidates.revised') setNeg((n) => [...n, { at, kind: 'revised', who: 'opportunities', text: p.reason ?? p.symbol }]);
-    if (e.type === 'candidates.settled') setNeg((n) => [...n, { at, kind: 'outcome', who: 'opportunities', text: p.explanation ?? '', ok: p.result === 'passed' }]);
+    setNeg((n) => negotiationStep(n, { type: e.type, at, payload: p }, sizedVersions));
     setLanes((prev) => {
       const next = { ...prev };
       const upd = (k: Key, patch: Partial<Lane>) => (next[k] = { ...next[k], ...patch });
@@ -248,9 +229,11 @@ export function Activity({ state, t }: { state: ReturnType<typeof useActivity>; 
                 <span className="neg-kind">{t.negotiation[r.kind]}</span>
                 <span className="neg-who">{t.agents[(r.who ?? 'judge') as Key]}</span>
                 <span className="neg-text">
-                  {r.kind === 'proposal'
+                  {r.kind === 'proposal' || (r.kind === 'revised' && !r.text)
                     ? `${t.negotiation.round} ${r.round}: ${splitText(r.split, t)}${(r.proposals ?? []).map((x) => `${x.symbol} ${num(x.qty)} ${t.negotiation.shares} = ${num(x.amount)} USD`).join('; ') || '—'}`
-                    : r.text}
+                    : r.kind === 'revised'
+                      ? `${t.negotiation.round} ${r.round}: ${r.text}`
+                      : r.text}
                 </span>
                 <span className="muted mono">+{t0 ? Math.max(0, r.at - t0) : 0} ms</span>
               </li>
