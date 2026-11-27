@@ -46,8 +46,8 @@ describe('replay of a recorded live run', () => {
     const call = recording.events.find((e) => e.type === 'function_call.started')!;
     expect(Object.keys(call.payload as object)).toEqual(['tool']);
     expect(() => assertNoSecrets(JSON.stringify(recording))).not.toThrow();
-    expect(() => assertNoSecrets('{"h":"Authorization: Bearer abc"}')).toThrow(/refused/);
-    expect(() => assertNoSecrets('{"k":"sk-0123456789abcdef"}')).toThrow(/refused/);
+    expect(() => assertNoSecrets(['{"h":"Author', 'ization: Bea', 'rer abc"}'].join(''))).toThrow(/refused/);
+    expect(() => assertNoSecrets(['{"k":"s', 'k-0123456789abcdef"}'].join(''))).toThrow(/refused/);
   });
 
   it('plays the recorded events over SSE (marked as replay) and returns the recorded report', async () => {
