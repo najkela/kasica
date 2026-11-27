@@ -7,6 +7,7 @@ import {
   type SpecialistKey,
 } from '../types.js';
 import { checkText, collectNumbers, redacted } from './numbers.js';
+import { rejectionLog } from '../tools/negotiation.js';
 
 const T = {
   sr: {
@@ -278,6 +279,7 @@ export function finalizeReport(ctx: KasicaContext, reportId: string, missing: Sp
     removedUnsourced: removed,
     missingAgents: missing,
     rejections: [...ctx.state.rejections],
+    rejectionLog: rejectionLog(ctx.state.negotiation, ctx.state.rejections),
     negotiation: ctx.state.negotiation,
     createdAt: new Date().toISOString(),
   };

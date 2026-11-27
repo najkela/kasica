@@ -165,7 +165,10 @@ export type Report = {
   cards: ReportCard[];
   removedUnsourced: string[];
   missingAgents: SpecialistKey[];
+  /** Verdicts on the final proposal (applied to the candidates). */
   rejections: Rejection[];
+  /** Every rejection from every negotiation round, in order (shown in "checks between agents"). */
+  rejectionLog: (Rejection & { round?: number; kind?: NegotiationStep['kind'] })[];
   negotiation?: Negotiation;
   createdAt: string;
 };

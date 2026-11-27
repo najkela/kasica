@@ -196,12 +196,13 @@ export function App() {
                 {report && (
                   <div className="panel checks">
                     <h2>{t.crossChecks}</h2>
-                    {report.rejections.length === 0 ? (
+                    {(report.rejectionLog ?? report.rejections).length === 0 ? (
                       <p className="muted">{t.noRejections}</p>
                     ) : (
                       <ul className="reject-list">
-                        {report.rejections.map((r) => (
-                          <li key={`${r.symbol}-${r.by}`}>
+                        {(report.rejectionLog ?? report.rejections).map((r, i) => (
+                          <li key={`${r.version ?? ''}-${r.symbol}-${r.by}-${i}`}>
+                            {'round' in r && typeof r.round === 'number' && <span className="chip">{t.negotiation.round} {r.round}</span>}
                             <span className="chip reject">✕ {r.symbol}</span>
                             <span>
                               {t.rejectedBy} <b>{t.agents[r.by === 'budget' ? 'budget' : 'brokers']}</b>: {r.reason}

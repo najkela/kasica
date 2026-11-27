@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createKasica } from '../src/runtime/kasica.js';
 import { analyseAll } from '../src/tools/market.js';
-import { counterProposal, MAX_ROUNDS } from '../src/tools/negotiation.js';
+import { counterProposal, MAX_ROUNDS, rejectionLog } from '../src/tools/negotiation.js';
 import { fixtureData, TEST_FX } from './fixture-data.js';
 
 type Ev = { type: string; payload: any };
@@ -80,6 +80,34 @@ describe('cross-checks and negotiation between agents 2, 1 and 3 (integration)',
       expect(second.symbol).not.toBe('JNJ');
       expect(second.broker.cost.costPct.value).toBeLessThanOrEqual(3);
     }
+  });
+
+  it('"checks between agents" lists every rejection from every round, not only the final proposal', async () => {
+    const { k, report } = await run();
+    const neg = k.state.negotiation;
+    const all = neg.steps.flatMap((st) => st.rejections.map((r) => `${st.round} ${r.symbol} ${r.by}`));
+    // Round 0 was rejected 4 times; the final proposal (round 1, JNJ) passed — so the applied verdicts are empty…
+    expect(all).toHaveLength(4);
+    expect(report.rejections).toEqual([]);
+    // …but the panel's list still shows all four round-0 rejections, with their round and reason.
+    expect(report.rejectionLog.map((r) => `${r.round} ${r.symbol} ${r.by}`)).toEqual(all);
+    for (const r of report.rejectionLog) expect(r.reason).toMatch(/\S/);
+  });
+
+  it('rejectionLog keeps the order of rounds and falls back to the applied verdicts without a negotiation', () => {
+    const rej = (symbol: string, by: 'budget' | 'brokers', version: number) => ({ symbol, by, reason: `r ${symbol}`, reportId: 'x', version });
+    const log = rejectionLog(
+      {
+        steps: [
+          { round: 0, version: 2, kind: 'initial', proposals: [], rejections: [rej('A', 'budget', 2), rej('B', 'brokers', 2)] },
+          { round: 1, version: 3, kind: 'larger_amount', proposals: [], rejections: [rej('B', 'brokers', 3)] },
+          { round: 2, version: 4, kind: 'other_candidate', proposals: [], rejections: [rej('C', 'budget', 4)] },
+        ],
+      },
+      [rej('C', 'budget', 4)],
+    );
+    expect(log.map((r) => `${r.round}:${r.symbol}:${r.by}`)).toEqual(['0:A:budget', '0:B:brokers', '1:B:brokers', '2:C:budget']);
+    expect(rejectionLog({ steps: [] }, [rej('Z', 'brokers', 1)])).toEqual([rej('Z', 'brokers', 1)]);
   });
 
   it('reasons are in English when the interface is English', async () => {

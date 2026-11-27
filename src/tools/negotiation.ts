@@ -7,7 +7,7 @@
  * "Nothing passes" is a valid outcome and is explained with the numbers that block it.
  */
 import type { Broker } from '../data/load.js';
-import type { Candidate, FxRates, Lang, Sourced } from '../types.js';
+import type { Candidate, FxRates, Lang, Negotiation, Rejection, Sourced } from '../types.js';
 import { allocation, MAX_COST_PCT } from './allocation.js';
 import { cheapestLicensed, type BrokerCost } from './brokers.js';
 import { derived, round } from './sourcing.js';
@@ -90,4 +90,17 @@ export function noneExplanation(lang: Lang, investable: Sourced<number>, minViab
   return sr
     ? `Nijedan predlog ne prolazi oba uslova: kod brokera ${brokerName} trošak pada na ${MAX_COST_PCT.value}% tek od kupovine od ${f(minViable.value)} USD, a budžet ovog meseca dozvoljava najviše ${f(investable.value)} USD (50% slobodnog kapitala) — a nijedna zelena akcija ne staje u taj iznos uz trošak do ${MAX_COST_PCT.value}%.`
     : `No proposal passes both checks: at ${brokerName} the cost falls to ${MAX_COST_PCT.value}% only from a ${f(minViable.value)} USD purchase, while this month's budget allows at most ${f(investable.value)} USD (50% of free capital) — and no green stock fits that amount at a cost of ${MAX_COST_PCT.value}% or less.`;
+}
+
+export type LoggedRejection = Rejection & { round?: number; kind?: Negotiation['steps'][number]['kind'] };
+
+/**
+ * Every rejection of the report, from every negotiation round in order (round 0 first). The candidate statuses only
+ * carry the verdicts on the final proposal; this log keeps the earlier rounds for the "checks between agents" panel.
+ * Without a negotiation (e.g. the budget agent failed), the verdicts agent 5 applied are returned as they are.
+ */
+export function rejectionLog(negotiation: Negotiation | undefined, applied: Rejection[]): LoggedRejection[] {
+  const steps = negotiation?.steps ?? [];
+  if (!steps.length) return applied.map((r) => ({ ...r }));
+  return steps.flatMap((st) => st.rejections.map((r) => ({ ...r, round: st.round, kind: st.kind })));
 }
