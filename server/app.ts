@@ -7,19 +7,53 @@ import { convert } from '../src/tools/allocation.js';
 import { projectedFreeCapital } from '../src/tools/budget.js';
 import type { Kasica } from '../src/runtime/kasica.js';
 import type { ObservedEvent } from '../src/runtime/observer.js';
+import { normalize } from '../src/agents/intent.js';
+import { publicEvent, questionWindow, reportWindow, type RecordedEvent, type Recording } from '../src/runtime/replay.js';
 import type { Currency, Lang, Report } from '../src/types.js';
 
 const CURRENCIES: Currency[] = ['RSD', 'USD', 'EUR'];
 const LANGS: Lang[] = ['sr', 'en'];
-/** Events the UI does not need (whole contexts / stream chunks). */
-const HIDDEN = new Set(['inference.stream', 'message_received.started', 'message_received.completed']);
 
-export type AppOptions = { staticDir?: string; mode: string; devMiddleware?: RequestHandler; dataDir?: string };
+export type AppOptions = {
+  staticDir?: string;
+  mode: string;
+  devMiddleware?: RequestHandler;
+  dataDir?: string;
+  /** Replay mode: play this recorded live run instead of running the agents. */
+  replay?: { file: string; recording: Recording; speed?: number };
+};
 
 export function createApp(k: Kasica, opts: AppOptions): Express {
   const app = express();
   app.use(express.json({ limit: '100kb' }));
   let inFlight: Promise<Report> | undefined;
+  const replayListeners = new Set<(e: ObservedEvent) => void>();
+  const rec = opts.replay?.recording;
+  const replayInfo = rec && {
+    recordedAt: rec.recordedAt,
+    models: rec.models,
+    llm: rec.llm,
+    lang: rec.settings.lang,
+    file: opts.replay!.file.replace(/^.*data\//, 'data/'),
+    questions: rec.chat.map((c) => c.question),
+  };
+  /** Re-emit recorded events with their recorded spacing (never runs the agents). */
+  const play = (events: RecordedEvent[]) =>
+    new Promise<void>((done) => {
+      if (!events.length) return done();
+      const speed = opts.replay?.speed ?? 1;
+      const t0 = events[0]!.t;
+      const start = Date.now();
+      events.forEach((e, i) => {
+        const offset = (e.t - t0) / speed;
+        setTimeout(() => {
+          const { t: _t, ...rest } = e;
+          const out = { ...rest, at: new Date(start + offset).toISOString(), replay: true } as ObservedEvent;
+          for (const l of replayListeners) l(out);
+          if (i === events.length - 1) done();
+        }, offset);
+      });
+    });
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, mode: opts.mode, market: k.ctx.data.marketKind }));
 
@@ -58,6 +92,15 @@ export function createApp(k: Kasica, opts: AppOptions): Express {
   });
 
   app.post('/api/report', async (_req, res) => {
+    if (rec) {
+      inFlight ??= play(reportWindow(rec))
+        .then(() => rec.report)
+        .finally(() => {
+          inFlight = undefined;
+        });
+      const report = await inFlight;
+      return void res.json({ report, runs: rec.runs, settings: rec.settings, replay: replayInfo });
+    }
     try {
       inFlight ??= k.requestReport().finally(() => {
         inFlight = undefined;
@@ -74,6 +117,24 @@ export function createApp(k: Kasica, opts: AppOptions): Express {
     const question = String((req.body as { question?: unknown })?.question ?? '').trim();
     if (!question) return void res.status(400).json({ error: 'question is required' });
     if (question.length > 500) return void res.status(400).json({ error: 'question too long' });
+    if (rec) {
+      // Only the recorded questions have recorded answers; nothing new is generated in replay mode.
+      const hit = rec.chat.find((c) => normalize(c.question).replace(/[^\p{L}\p{N}]/gu, '') === normalize(question).replace(/[^\p{L}\p{N}]/gu, ''));
+      if (!hit) {
+        const sr = k.state.settings.lang === 'sr';
+        const list = rec.chat.map((c) => `„${c.question}”`).join(', ');
+        return void res.json({
+          answer: sr
+            ? `Ovo je snimak live pokretanja, pa Kasica može da pusti samo snimljena pitanja: ${list}. Za nova pitanja pokrenite mock ili live režim.`
+            : `This is a recording of a live run, so Kasica can only play the recorded questions: ${list}. For new questions run mock or live mode.`,
+          claimedBy: [],
+          removed: [],
+          replay: true,
+        });
+      }
+      await play(questionWindow(rec, hit.questionId));
+      return void res.json({ answer: hit.answer, claimedBy: hit.claims, removed: [], replay: true });
+    }
     const { answer, turn } = await k.askDetailed(question);
     res.json({ answer, claimedBy: turn.claims, removed: turn.removed });
   });
@@ -102,18 +163,24 @@ export function createApp(k: Kasica, opts: AppOptions): Express {
   app.get('/api/events', (req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     const send = (type: string, data: unknown) => res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`);
-    send('hello', { mode: opts.mode, market: k.ctx.data.marketKind, participants: k.state.getParticipants().map((p) => p.getManifest().name) });
-    const off = k.onEvent((e: ObservedEvent) => {
-      if (HIDDEN.has(e.type)) return;
-      // Raw tool arguments/outputs are model text that has not been number-checked: send only the tool name.
-      if (e.type === 'function_call.started') return send('agent', { ...e, payload: { tool: (e.payload as { tool?: string }).tool } });
-      if (e.type === 'function_call.completed' || e.type === 'model.answer') return send('agent', { ...e, payload: {} });
-      send('agent', e);
+    send('hello', {
+      mode: opts.mode,
+      market: k.ctx.data.marketKind,
+      participants: k.state.getParticipants().map((p) => p.getManifest().name),
+      ...(replayInfo ? { replay: replayInfo } : {}),
     });
+    const forward = (e: ObservedEvent) => {
+      const pub = publicEvent(e);
+      if (pub) send('agent', pub);
+    };
+    // In replay mode only the recording is streamed; the local (mock) runtime only serves data and settings.
+    const off = rec ? () => undefined : k.onEvent(forward);
+    replayListeners.add(forward);
     const ping = setInterval(() => res.write(': ping\n\n'), 15_000);
     req.on('close', () => {
       clearInterval(ping);
       off();
+      replayListeners.delete(forward);
     });
   });
 

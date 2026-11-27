@@ -4,7 +4,7 @@ import type { Strings } from './App';
 
 type Msg = { who: 'you' | 'kasica'; text: string; by?: string[] };
 
-export function Chat({ t }: { t: Strings; lang: Lang }) {
+export function Chat({ t, suggestions }: { t: Strings; lang: Lang; suggestions?: string[] }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
@@ -23,9 +23,9 @@ export function Chat({ t }: { t: Strings; lang: Lang }) {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' });
   }, [msgs, busy]);
 
-  const send = async (e?: FormEvent) => {
+  const send = async (e?: FormEvent, preset?: string) => {
     e?.preventDefault();
-    const question = q.trim();
+    const question = (preset ?? q).trim();
     if (!question || busy) return;
     setQ('');
     setMsgs((m) => [...m, { who: 'you', text: question }]);
@@ -85,6 +85,16 @@ export function Chat({ t }: { t: Strings; lang: Lang }) {
         </button>
       </form>
       <p className="muted small chat-hint">{t.chatHint}</p>
+      {suggestions && suggestions.length > 0 && (
+        <div className="chat-suggestions">
+          <span className="muted small">{t.replay.questions}</span>
+          {suggestions.map((s) => (
+            <button key={s} type="button" className="chip-btn" disabled={busy} onClick={() => void send(undefined, s)}>
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

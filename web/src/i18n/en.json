@@ -173,5 +173,16 @@
     "shares": "sh."
   },
   "sourceFormula": "Formula",
-  "sourceData": "Data (technical record)"
+  "sourceData": "Data (technical record)",
+  "replay": {
+    "title": "Recording of a live run",
+    "recorded": "recorded",
+    "models": "models",
+    "calls": "model calls",
+    "note": "This is not running live: the agents' events and texts are played back as recorded, in the same order and timing. No key needed.",
+    "play": "Play recording",
+    "mode": "live-run recording",
+    "questions": "Recorded questions:",
+    "playing": "Playing the recording…"
+  }
 }

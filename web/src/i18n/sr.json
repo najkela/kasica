@@ -173,5 +173,16 @@
     "shares": "kom."
   },
   "sourceFormula": "Formula",
-  "sourceData": "Podaci (tehnički zapis)"
+  "sourceData": "Podaci (tehnički zapis)",
+  "replay": {
+    "title": "Snimak live pokretanja",
+    "recorded": "snimljeno",
+    "models": "modeli",
+    "calls": "poziva modela",
+    "note": "Ovo nije izvršavanje uživo: događaji i tekstovi agenata puštaju se onako kako su snimljeni, istim redom i vremenom. Ključ nije potreban.",
+    "play": "Pusti snimak",
+    "mode": "snimak live pokretanja",
+    "questions": "Snimljena pitanja:",
+    "playing": "Pušta se snimak…"
+  }
 }

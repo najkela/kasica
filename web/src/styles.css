@@ -105,6 +105,11 @@ button.ghost { background: transparent; }
 .badge.kind-client { background: var(--surface-2); color: var(--text); }
 .agent-no { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--surface-2); color: var(--muted); font-size: 0.75rem; font-weight: 700; margin-right: 8px; flex: none; }
 
+.replay-banner { position: sticky; top: 59px; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; justify-content: center; padding: 9px 20px; background: var(--judge-soft); color: var(--text); border-bottom: 1px solid color-mix(in srgb, var(--judge) 40%, var(--border)); font-size: 0.88rem; text-align: center; }
+.replay-banner b { color: var(--judge); }
+.chat-suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.chip-btn { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); }
+
 /* ---------- hero ---------- */
 .hero { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 24px; background: linear-gradient(135deg, var(--surface) 55%, var(--accent-soft)); }
 .hero-figure { flex: 1 1 420px; min-width: 0; }

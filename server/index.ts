@@ -5,10 +5,14 @@
 import { resolveMode } from '../src/runtime/inference.js';
 import { createKasica } from '../src/runtime/kasica.js';
 import { createApp } from './app.js';
+import { loadLatestRecording } from '../src/runtime/replay.js';
 
 async function main(): Promise<void> {
   // Live (paid) mode only with an explicit --mode=live flag, never silently from the environment.
-  const mode = resolveMode(process.argv.slice(2), {});
+  // Replay: play the newest recording in data/replay/ (a real live run) — no key, no model calls.
+  const replay = process.argv.includes('--mode=replay') ? loadLatestRecording() : undefined;
+  if (process.argv.includes('--mode=replay') && !replay) throw new Error('No recording in data/replay/ (record one with npm run demo:live -- --record).');
+  const mode = replay ? 'mock' : resolveMode(process.argv.slice(2), {});
   if (mode === 'live') {
     try {
       process.loadEnvFile('.env');
@@ -24,10 +28,12 @@ async function main(): Promise<void> {
     const vite = await createServer({ configFile: 'vite.config.ts', server: { middlewareMode: true }, appType: 'spa' });
     devMiddleware = vite.middlewares;
   }
-  const app = createApp(k, { mode, staticDir: 'dist/web', devMiddleware });
+  const speed = Number(process.env.REPLAY_SPEED ?? 1) || 1;
+  const app = createApp(k, { mode: replay ? 'replay' : mode, staticDir: 'dist/web', devMiddleware, ...(replay ? { replay: { ...replay, speed } } : {}) });
   const port = Number(process.env.PORT ?? 5174);
   app.listen(port, () => {
-    console.log(`Kasica (${mode}${dev ? ', dev' : ''}) → http://localhost:${port}   market data: ${k.ctx.data.marketKind}   log: ${k.logFile}`);
+    const what = replay ? `replay of ${replay.file} (recorded ${replay.recording.recordedAt})` : mode;
+    console.log(`Kasica (${what}${dev ? ', dev' : ''}) → http://localhost:${port}   market data: ${k.ctx.data.marketKind}   log: ${k.logFile}`);
   });
 }
 

@@ -1,6 +1,7 @@
 import type { AgentRun, Currency, Lang, Report, Settings } from '../../src/types';
 
 export type { AgentRun, Currency, Lang, Report, Settings };
+export type ReplayInfo = { recordedAt: string; models: string[]; llm: { calls: number; inputTokens: number; outputTokens: number }; lang: string; file: string; questions: string[] };
 export type SourcedNum = { value: number; source: string; asOf: string };
 export type Summary = { currency: Currency; freeCapital: SourcedNum; balance: SourcedNum; projectedBalance: SourcedNum; buffer: SourcedNum; asOf: string };
 export type AgentEvent = { type: string; producer: string; producerId: string; at: string; payload: any };

@@ -6,6 +6,7 @@ import { DISCLAIMER } from '../src/disclaimer.js';
 import { fmt } from '../src/format.js';
 import { resolveMode } from '../src/runtime/inference.js';
 import { createKasica } from '../src/runtime/kasica.js';
+import { assertNoSecrets, createRecorder, type Recording } from '../src/runtime/replay.js';
 import type { AgentRun, Lang, ReportCard } from '../src/types.js';
 
 const MAX_LIVE_RUNS_PER_DAY = 5;
@@ -95,6 +96,11 @@ async function main(): Promise<void> {
   const k = createKasica({ mode, mock: { seed: 11, minDelayMs: 60, maxDelayMs: 260 } });
   const lang = k.state.settings.lang;
   console.log(c.dim(`market data: ${k.ctx.data.marketKind} · event log: ${k.logFile}`));
+  // --record (live only): keep the public events and agent texts of this run for keyless playback (data/replay/).
+  const record = process.argv.includes('--record');
+  if (record && mode !== 'live') throw new Error('--record only records a real live run (use with demo:live)');
+  const recorder = createRecorder();
+  if (record) k.onEvent(recorder.listener);
 
   const t = Date.now();
   const report = await k.requestReport();
@@ -146,6 +152,26 @@ async function main(): Promise<void> {
     console.log(c.bold('\nLLM usage'));
     console.log(`  calls ${u.calls}, input ${u.inputTokens} tokens, output ${u.outputTokens} tokens, ≈ $${cost.toFixed(4)} (rough list-price estimate)`);
     for (const [model, m] of Object.entries(u.byModel)) console.log(c.dim(`  ${model}: ${m.calls} calls, ${m.inputTokens} in / ${m.outputTokens} out`));
+  }
+  if (record) {
+    const u = k.state.llm;
+    const recording: Recording = {
+      kind: 'kasica-live-recording',
+      recordedAt: new Date().toISOString(),
+      models: Object.keys(u.byModel),
+      llm: { calls: u.calls, inputTokens: u.inputTokens, outputTokens: u.outputTokens },
+      settings: { ...k.state.settings },
+      events: recorder.events,
+      report,
+      runs: k.state.agentRuns.filter((r) => r.reportId === report.id),
+      chat: k.state.chat.map((t) => ({ questionId: t.questionId, question: t.question, answer: t.answer ?? '', claims: [...t.claims] })),
+    };
+    const json = `${JSON.stringify(recording, null, 1)}\n`;
+    assertNoSecrets(json);
+    mkdirSync('data/replay', { recursive: true });
+    const file = `data/replay/live-${recording.recordedAt.slice(0, 16).replace(/:/g, '-')}.json`;
+    writeFileSync(file, json);
+    console.log(c.bold(`\nRecorded ${recording.events.length} events → ${file}`));
   }
   console.log(`\n${c.dim(`${DISCLAIMER.sr}\n${DISCLAIMER.en}`)}`);
   process.exit(0);

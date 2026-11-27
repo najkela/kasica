@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, type AgentEvent, type Currency, type Lang, type Report, type Settings, type Summary } from './api';
+import { api, type AgentEvent, type Currency, type Lang, type ReplayInfo, type Report, type Settings, type Summary } from './api';
 import { Activity, useActivity } from './Activity';
 import { Cards } from './Cards';
 import { Chat } from './Chat';
@@ -31,7 +31,7 @@ export function App() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [meta, setMeta] = useState<{ mode?: string; market?: string }>({});
+  const [meta, setMeta] = useState<{ mode?: string; market?: string; replay?: ReplayInfo }>({});
   const activity = useActivity();
   const route = useRoute();
   const t = STRINGS[settings.lang];
@@ -72,7 +72,8 @@ export function App() {
     setSettings(s);
     document.documentElement.lang = s.lang;
     api.summary().then(setSummary).catch(() => undefined);
-    if (report) void runReport(); // cards are built server-side in the chosen language and currencies
+    // Cards are built server-side in the chosen language and currencies — except in replay, where the report is recorded.
+    if (report && meta.mode !== 'replay') void runReport();
   };
 
   const onData = route.startsWith('data');
@@ -127,6 +128,16 @@ export function App() {
         </div>
       </header>
 
+      {meta.replay && (
+        <div className="replay-banner" role="status">
+          <b>⏺ {t.replay.title}</b>
+          <span>
+            {t.replay.recorded} {new Date(meta.replay.recordedAt).toLocaleString(settings.lang === 'sr' ? 'sr-Latn-RS' : 'en-GB')} · {t.replay.models}:{' '}
+            {meta.replay.models.join(', ')} · {meta.replay.llm.calls} {t.replay.calls}
+          </span>
+          <span className="muted">{t.replay.note}</span>
+        </div>
+      )}
       <main className="content">
         {onData ? (
           <DataPage t={t} lang={settings.lang} section={route.split('/')[1]} />
@@ -158,8 +169,10 @@ export function App() {
                 <button className="primary big" onClick={runReport} disabled={loading}>
                   {loading ? (
                     <>
-                      <span className="spinner" aria-hidden /> {t.working}
+                      <span className="spinner" aria-hidden /> {meta.replay ? t.replay.playing : t.working}
                     </>
+                  ) : meta.replay ? (
+                    t.replay.play
                   ) : report ? (
                     t.rerun
                   ) : (
@@ -212,7 +225,7 @@ export function App() {
               </section>
 
               <aside className="side-col">
-                <Chat t={t} lang={settings.lang} />
+                <Chat t={t} lang={settings.lang} suggestions={meta.replay?.questions} />
                 <Purchase t={t} />
               </aside>
             </div>
@@ -224,7 +237,7 @@ export function App() {
         <div className="footer-inner">
           <span className="disclaimer-text">⚠ {t.disclaimer}</span>
           <span className="muted small">
-            {t.mode}: {meta.mode ?? '…'} · {t.market}: {meta.market ?? '…'}
+            {t.mode}: {meta.mode === 'replay' ? t.replay.mode : (meta.mode ?? '…')} · {t.market}: {meta.market ?? '…'}
           </span>
         </div>
       </footer>

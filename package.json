@@ -11,7 +11,9 @@
     "gen:statement": "tsx scripts/generate-statement.ts",
     "dev": "tsx server/index.ts --dev",
     "build": "vite build",
-    "start": "tsx server/index.ts"
+    "start": "tsx server/index.ts",
+    "start:replay": "tsx server/index.ts --mode=replay",
+    "dev:replay": "tsx server/index.ts --dev --mode=replay"
   },
   "keywords": [],
   "author": "Nikola Najić, Krle, Deki",
