@@ -21,6 +21,9 @@ const T = {
     broker: (s: string, b: string, amount: string, cost: string, pct: string) => `${s}: ${b}, trošak ${cost} (${pct}%) za kupovinu od ${amount}`,
     brokerNoneLicensed: 'Nijedna kupovina ne prolazi proveru troškova kod brokera sa dozvolom u Srbiji.',
     negotiation: { initial: 'predlog', larger_amount: 'novi predlog — veći iznos', other_candidate: 'novi predlog — drugi kandidat' },
+    split: (inv: string, n: number, per: string) =>
+      n > 1 ? `50% slobodnog kapitala (${inv} USD) podeljeno na ${n} pozicije = ${per} USD po poziciji` : `ceo iznos od 50% slobodnog kapitala (${inv} USD) za jednu poziciju`,
+    splitLabel: 'podela',
     round: 'Krug', rejectedBy: 'odbio', shares: 'kom.', outcome: 'Ishod pregovora', why: 'Zašto',
     agentName: { budget: 'Budžet', brokers: 'Brokeri' },
     partial: ' (samo provizija)',
@@ -40,6 +43,9 @@ const T = {
     broker: (s: string, b: string, amount: string, cost: string, pct: string) => `${s}: ${b}, cost ${cost} (${pct}%) for a ${amount} purchase`,
     brokerNoneLicensed: 'No purchase passes the cost check at brokers licensed in Serbia.',
     negotiation: { initial: 'proposal', larger_amount: 'new proposal — larger amount', other_candidate: 'new proposal — another candidate' },
+    split: (inv: string, n: number, per: string) =>
+      n > 1 ? `50% of free capital (${inv} USD) split between ${n} positions = ${per} USD per position` : `the whole 50% of free capital (${inv} USD) for one position`,
+    splitLabel: 'split',
     round: 'Round', rejectedBy: 'rejected by', shares: 'sh.', outcome: 'Negotiation outcome', why: 'Why',
     agentName: { budget: 'Budget', brokers: 'Brokers' },
     partial: ' (commission only)',
@@ -155,6 +161,7 @@ export function buildDraft(ctx: KasicaContext, missing: SpecialistKey[]): Draft 
     const neg: DetailLine[] = [];
     const f = (x: number) => fmt(x, lang);
     for (const st of s.negotiation.steps) {
+      if (st.split) neg.push(textLine(`${t.round} ${st.round} — ${t.splitLabel}`, t.split(f(st.split.investable.value), st.split.positions, f(st.split.perPosition.value))));
       neg.push(textLine(`${t.round} ${st.round} — ${t.negotiation[st.kind]}`, st.proposals.map((p) => `${p.symbol} ${f(p.qty.value)} ${t.shares} = ${f(p.amount.value)} USD`).join('; ') || '—'));
       for (const r of st.rejections) neg.push(textLine(`${t.round} ${st.round} — ${t.rejectedBy} ${t.agentName[r.by]}: ${r.symbol}`, r.reason));
     }

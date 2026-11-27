@@ -514,7 +514,11 @@ function rejectionAnswer(v: MockView, lang: Lang): string {
       );
   }
   if (ng.outcome) s.push(en ? `Outcome of the negotiation: ${ng.outcome.explanation}` : `Ishod pregovora: ${ng.outcome.explanation}`);
-  s.push(en ? 'The limits did not change during the negotiation: at most 50% of free capital and a cost of at most 3%.' : 'Granice se tokom pregovora nisu menjale: najviše 50% slobodnog kapitala i trošak najviše 3%.');
+  s.push(
+    en
+      ? 'The 50%-of-free-capital and 3% cost limits did not change; a new proposal only changes the split — round 0 divides that 50% between up to 3 positions, round 1 gives all of it to one.'
+      : 'Granice od 50% slobodnog kapitala i 3% troška se nisu menjale; novi predlog menja samo podelu — krug 0 deli tih 50% na do 3 pozicije, a krug 1 ceo iznos daje jednoj.',
+  );
   return s.join(' ');
 }
 

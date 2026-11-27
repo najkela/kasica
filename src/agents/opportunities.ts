@@ -50,15 +50,22 @@ function announce(ctx: KasicaContext, selfId: string, reportId: string, kind: Ne
   ctx.state.candidatesVersion += 1;
   const version = ctx.state.candidatesVersion;
   const proposals = proposalsOf(ctx.state.candidates);
-  if (sized) ctx.state.negotiation.steps.push({ round, version, kind, proposals, rejections: [] });
+  const budget = ctx.state.budget;
+  // Round 0 splits the investable amount between the proposed positions; a counter-proposal gives it all to one.
+  const split = sized && budget && proposals.length ? allocation(budget.projectedFreeCapital, ctx.state.fx, kind === 'initial' ? proposals.length : 1) : undefined;
+  const splitInfo = split && { investable: split.investable, positions: kind === 'initial' ? Math.min(proposals.length, 3) : 1, perPosition: split.perPosition };
+  if (splitInfo) collectNumbers(splitInfo, ctx.state.reportFacts);
+  if (sized) ctx.state.negotiation.steps.push({ round, version, kind, proposals, rejections: [], ...(splitInfo ? { split: splitInfo } : {}) });
   publish(ctx, selfId, EV.candidatesReady, {
     reportId,
     agent: 'opportunities',
     sizedForBudget: sized,
     version,
     round,
+    kind,
     proposals: proposals.map((p) => ({ symbol: p.symbol, qty: p.qty.value, amount: p.amount.value })),
-  } satisfies ReadyPayload & { version: number; round: number; proposals: unknown[] });
+    ...(splitInfo ? { split: { investable: splitInfo.investable.value, positions: splitInfo.positions, perPosition: splitInfo.perPosition.value } } : {}),
+  } satisfies ReadyPayload & { version: number; round: number; kind: string; proposals: unknown[]; split?: unknown });
 }
 
 /** Store candidates (sized against the budget if it is known), bump the version and publish `candidates.ready`. */
@@ -113,14 +120,24 @@ export function negotiate(ctx: KasicaContext, selfId: string, reportId: string, 
   collectNumbers(cp, s.reportFacts);
   const round = step.round + 1;
   const f = (x: number) => fmt(x, lang);
+  const prevN = step.split?.positions ?? step.proposals.length;
+  // The 50% and 3% limits stay; what changes is the split: the whole investable amount goes to one position.
+  const whole =
+    lang === 'sr'
+      ? prevN > 1
+        ? `krug ${step.round} je delio 50% slobodnog kapitala (${f(investable.value)} USD) na ${prevN} pozicije, a sada ceo taj iznos ide jednoj`
+        : `ceo iznos od 50% slobodnog kapitala (${f(investable.value)} USD) ide jednoj poziciji`
+      : prevN > 1
+        ? `round ${step.round} split 50% of free capital (${f(investable.value)} USD) between ${prevN} positions; now the whole amount goes to one`
+        : `the whole 50% of free capital (${f(investable.value)} USD) goes to one position`;
   const why =
     cp.kind === 'larger_amount'
       ? lang === 'sr'
-        ? `Veći iznos: ${cp.symbol} ${f(cp.qty.value)} kom. = ${f(cp.amount.value)} USD (jedna pozicija, do 50% slobodnog kapitala); kod brokera ${cp.broker.brokerName} trošak ${f(cp.broker.cost.costPct.value)}% (granica ${MAX_COST_PCT.value}%).`
-        : `Larger amount: ${cp.symbol} ${f(cp.qty.value)} shares = ${f(cp.amount.value)} USD (one position, up to 50% of free capital); cost at ${cp.broker.brokerName} ${f(cp.broker.cost.costPct.value)}% (limit ${MAX_COST_PCT.value}%).`
+        ? `Veći iznos: ${cp.symbol} ${f(cp.qty.value)} kom. = ${f(cp.amount.value)} USD (${whole}); kod brokera ${cp.broker.brokerName} trošak ${f(cp.broker.cost.costPct.value)}% (granica ${MAX_COST_PCT.value}%).`
+        : `Larger amount: ${cp.symbol} ${f(cp.qty.value)} shares = ${f(cp.amount.value)} USD (${whole}); cost at ${cp.broker.brokerName} ${f(cp.broker.cost.costPct.value)}% (limit ${MAX_COST_PCT.value}%).`
       : lang === 'sr'
-        ? `Drugi kandidat: ${cp.symbol} ${f(cp.qty.value)} kom. = ${f(cp.amount.value)} USD; kod brokera ${cp.broker.brokerName} trošak ${f(cp.broker.cost.costPct.value)}% (granica ${MAX_COST_PCT.value}%).`
-        : `Another candidate: ${cp.symbol} ${f(cp.qty.value)} shares = ${f(cp.amount.value)} USD; cost at ${cp.broker.brokerName} ${f(cp.broker.cost.costPct.value)}% (limit ${MAX_COST_PCT.value}%).`;
+        ? `Drugi kandidat: ${cp.symbol} ${f(cp.qty.value)} kom. = ${f(cp.amount.value)} USD (${whole}); kod brokera ${cp.broker.brokerName} trošak ${f(cp.broker.cost.costPct.value)}% (granica ${MAX_COST_PCT.value}%).`
+        : `Another candidate: ${cp.symbol} ${f(cp.qty.value)} shares = ${f(cp.amount.value)} USD (${whole}); cost at ${cp.broker.brokerName} ${f(cp.broker.cost.costPct.value)}% (limit ${MAX_COST_PCT.value}%).`;
   publish(ctx, selfId, EV.candidatesRevised, { reportId, agent: 'opportunities', round, kind: cp.kind, symbol: cp.symbol, amount: cp.amount.value, reason: why });
   publishCounter(ctx, selfId, reportId, cp, round);
 }
@@ -140,11 +157,13 @@ export function negotiationView(ctx: KasicaContext) {
   const s = ctx.state;
   return {
     hasReport: Boolean(s.report),
-    selectionRule: 'round 0 proposes up to 3 green stocks with the highest 30-day change, splitting 50% of free capital between them',
+    selectionRule:
+      'round 0 proposes up to 3 green stocks with the highest 30-day change and splits 50% of free capital between them; a counter-proposal gives that whole amount to one position. The 50% and 3% limits never change.',
     steps: s.negotiation.steps.map((st) => ({
       round: st.round,
       kind: st.kind,
       proposals: st.proposals.map((p) => ({ symbol: p.symbol, qty: p.qty, amount: p.amount })),
+      split: st.split,
       rejections: st.rejections.map((r) => ({ symbol: r.symbol, by: r.by, reason: r.reason, numbers: reasonNumbers(r.reason, s.settings.lang) })),
     })),
     outcome: s.negotiation.outcome,

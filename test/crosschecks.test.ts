@@ -33,6 +33,19 @@ describe('cross-checks and negotiation between agents 2, 1 and 3 (integration)',
     expect(r1).toMatchObject({ round: 1, kind: 'larger_amount' });
     expect(r1.proposals.map((p) => `${p.symbol} ${p.qty.value} = ${p.amount.value}`)).toEqual(['JNJ 3 = 553.86']);
     expect(r1.rejections).toEqual([]);
+    // Round 0 splits 50% of free capital between 3 positions; round 1 gives that whole amount to one position.
+    expect(r0.split!.positions).toBe(3);
+    expect(r0.split!.perPosition.value).toBeCloseTo(r0.split!.investable.value / 3, 1);
+    expect(r1.split!.positions).toBe(1);
+    expect(r1.split!.perPosition.value).toBe(r1.split!.investable.value);
+    expect(r1.split!.investable.value).toBe(r0.split!.investable.value);
+    expect(r1.proposals[0]!.amount.value).toBeLessThanOrEqual(r1.split!.investable.value);
+    const details = report.cards[1]!.details.map((d) => `${d.label}: ${d.value}`);
+    // Order in the details: split, then the proposal it produced, then the rejections.
+    expect(details.findIndex((d) => d.startsWith('Krug 0 — podela'))).toBeLessThan(details.findIndex((d) => d.startsWith('Krug 0 — predlog')));
+    expect(details).toContain(`Krug 0 — podela: 50% slobodnog kapitala (558,42 USD) podeljeno na 3 pozicije = 186,14 USD po poziciji`);
+    expect(details).toContain(`Krug 1 — podela: ceo iznos od 50% slobodnog kapitala (558,42 USD) za jednu poziciju`);
+    expect(events.find((e) => e.type === 'candidates.revised')!.payload.reason).toMatch(/krug 0 je delio 50% slobodnog kapitala \(558,42 USD\) na 3 pozicije, a sada ceo taj iznos ide jednoj/);
     expect(neg.outcome).toMatchObject({ result: 'passed', symbols: ['JNJ'] });
 
     // The new proposal travelled as Mozaik events and was checked again by agents 1 and 3 (same candidates.ready).
@@ -50,7 +63,7 @@ describe('cross-checks and negotiation between agents 2, 1 and 3 (integration)',
     expect(report.negotiation!.steps).toHaveLength(2);
   });
 
-  it('when nothing passes both checks, that is the result — shown and explained, thresholds unchanged', async () => {
+  it('when nothing passes both checks, that is the result — shown and explained (the 50% and 3% limits are not changed)', async () => {
     // Scenario: the licensed broker's minimum commission is 100 EUR (test data only), so no purchase that fits
     // the budget can cost 3% or less.
     const base = fixtureData();

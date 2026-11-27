@@ -47,11 +47,17 @@ flowchart LR
 
 - One `report.requested` event starts agents 1–4 at the same moment; each runs its own Mozaik loop fire-and-forget,
   so no agent waits for another. They share one `AppState`.
-- **Negotiation over events.** Agent 2 proposes stocks; agents 1 and 3 check every proposal. If nothing passes,
-  agent 2 answers with a new proposal (a larger amount within the existing 50%-of-free-capital rule, or another
-  candidate), which both agents check again — at most 2 rounds. "Nothing passes" is a valid, explained result; no
-  threshold is ever changed to make something pass. Only brokers licensed in Serbia with a published tariff decide;
-  cheaper XTB is shown separately for comparison.
+- **Negotiation over events.** Agent 2 proposes stocks; agents 1 and 3 check every proposal.
+  - **Round 0** splits the monthly investable amount — 50% of projected free capital — between up to 3 green stocks
+    (today 3), so each position gets a third of it.
+  - If nothing passes, agent 2 answers with a new proposal. **Round 1** gives that whole 50% amount to **one**
+    position: the same stock with a larger amount, or another green stock. Both agents check it again; at most 2
+    rounds.
+  - **What changes and what does not:** the 50%-of-free-capital limit and the 3% cost limit are never changed. The
+    split does change: the budget check allows "investable ÷ number of proposed positions" per position, so with one
+    position it allows the whole amount instead of a third.
+  - "Nothing passes" is a valid, explained result. Only brokers licensed in Serbia with a published tariff decide;
+    the cheaper XTB is shown separately, for comparison only.
 - Agent 5 starts only when all four results are in and the negotiation is settled, then checks that every number has
   a source and writes the cards.
 - The activity panel shows five lanes (overlap = parallel work) and the negotiation in order: proposal → rejection

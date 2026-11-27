@@ -170,7 +170,9 @@
     "revised": "New proposal",
     "outcome": "Outcome",
     "round": "Round",
-    "shares": "sh."
+    "shares": "sh.",
+    "splitMany": "50% of free capital ({inv} USD) ÷ {n} positions = {per} USD per position",
+    "splitOne": "the whole 50% of free capital ({inv} USD) for one position"
   },
   "sourceFormula": "Formula",
   "sourceData": "Data (technical record)",

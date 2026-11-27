@@ -1,10 +1,14 @@
 /**
  * Negotiation between agents 2 (opportunities), 1 (budget) and 3 (brokers), as pure functions.
  *
- * When no proposed candidate survives the budget and broker checks, agent 2 answers with a counter-proposal:
- * a larger amount (one position using the whole monthly investable amount — the existing 50% rule, no new
- * threshold) or another green candidate. Agents 1 and 3 check it again. At most MAX_ROUNDS counter-proposals.
- * "Nothing passes" is a valid outcome and is explained with the numbers that block it.
+ * Round 0 splits the monthly investable amount (50% of projected free capital) between up to 3 green candidates.
+ * When no proposed candidate survives the budget and broker checks, agent 2 answers with a counter-proposal that
+ * gives that whole amount to ONE position: the same candidate (larger amount) or another green one. Agents 1 and 3
+ * check it again. At most MAX_ROUNDS counter-proposals. "Nothing passes" is a valid, explained outcome.
+ *
+ * What changes and what does not: the 50%-of-free-capital limit and the 3% cost limit are never changed. The split
+ * does change — the budget check allows "investable ÷ number of proposed positions" per position, so with one
+ * position it allows the whole investable amount instead of a third of it.
  */
 import type { Broker } from '../data/load.js';
 import type { Candidate, FxRates, Lang, Negotiation, Rejection, Sourced } from '../types.js';

@@ -170,7 +170,9 @@
     "revised": "Novi predlog",
     "outcome": "Ishod",
     "round": "Krug",
-    "shares": "kom."
+    "shares": "kom.",
+    "splitMany": "50% slobodnog kapitala ({inv} USD) ÷ {n} pozicije = {per} USD po poziciji",
+    "splitOne": "ceo iznos od 50% slobodnog kapitala ({inv} USD) jednoj poziciji"
   },
   "sourceFormula": "Formula",
   "sourceData": "Podaci (tehnički zapis)",

@@ -104,12 +104,18 @@ export type CandidateCost = {
 
 // ---------- Negotiation (agents 2 ↔ 1 and 3) ----------
 export type ProposalLine = { symbol: string; qty: Sourced<number>; amount: Sourced<number> };
+/**
+ * How the monthly investable amount (50% of free capital) is split in a round: round 0 divides it between the
+ * proposed positions (up to 3); a counter-proposal gives the whole amount to one position.
+ */
+export type ProposalSplit = { investable: Sourced<number>; positions: number; perPosition: Sourced<number> };
 export type NegotiationStep = {
   round: number;
   version: number;
   kind: 'initial' | 'larger_amount' | 'other_candidate';
   proposals: ProposalLine[];
   rejections: Rejection[];
+  split?: ProposalSplit;
 };
 export type NegotiationOutcome = { result: 'passed' | 'none'; symbols: string[]; explanation: string };
 export type Negotiation = { steps: NegotiationStep[]; outcome?: NegotiationOutcome };

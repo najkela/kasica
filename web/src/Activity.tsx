@@ -13,6 +13,7 @@ type NegRow = {
   ok?: boolean;
   round?: number;
   proposals?: { symbol: string; qty: number; amount: number }[];
+  split?: { investable: number; positions: number; perPosition: number };
 };
 type Marker = { lane: Key; at: number; kind: 'ready' | 'reject'; label: string; symbols?: string[]; version?: number };
 
@@ -53,7 +54,7 @@ export function useActivity() {
     // Negotiation between agents 2, 1 and 3 (only proposals sized for the budget take part).
     if (e.type === 'candidates.ready' && p.sizedForBudget) {
       sizedVersions.add(p.version);
-      setNeg((n) => [...n, { at, kind: 'proposal', who: 'opportunities', text: '', round: p.round ?? 0, proposals: p.proposals ?? [] }]);
+      setNeg((n) => [...n, { at, kind: 'proposal', who: 'opportunities', text: '', round: p.round ?? 0, proposals: p.proposals ?? [], split: p.split }]);
     }
     if (e.type === 'candidate.rejected' && sizedVersions.has(p.version)) {
       setNeg((n) => [...n, { at, kind: 'rejected', who: p.by === 'brokers' ? 'brokers' : 'budget', text: `${p.symbol}: ${p.reason ?? ''}` }]);
@@ -121,6 +122,13 @@ function niceStep(span: number): number {
 const fmtMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(ms % 1000 === 0 ? 0 : 1)} s` : `${ms} ms`);
 
 const num = (x: number) => x.toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'sr-Latn-RS', { maximumFractionDigits: 2 });
+
+/** "50% of free capital (558,42 USD) ÷ 3 positions = 186,14 USD per position — " (numbers from the event payload). */
+function splitText(sp: NegRow['split'], t: Strings): string {
+  if (!sp) return '';
+  const tpl = sp.positions > 1 ? t.negotiation.splitMany : t.negotiation.splitOne;
+  return `${tpl.replace('{inv}', num(sp.investable)).replace('{n}', String(sp.positions)).replace('{per}', num(sp.perPosition))} — `;
+}
 
 export function Activity({ state, t }: { state: ReturnType<typeof useActivity>; t: Strings }) {
   const { lanes, rows, markers, neg, t0 } = state;
@@ -241,7 +249,7 @@ export function Activity({ state, t }: { state: ReturnType<typeof useActivity>; 
                 <span className="neg-who">{t.agents[(r.who ?? 'judge') as Key]}</span>
                 <span className="neg-text">
                   {r.kind === 'proposal'
-                    ? `${t.negotiation.round} ${r.round}: ${(r.proposals ?? []).map((x) => `${x.symbol} ${num(x.qty)} ${t.negotiation.shares} = ${num(x.amount)} USD`).join('; ') || '—'}`
+                    ? `${t.negotiation.round} ${r.round}: ${splitText(r.split, t)}${(r.proposals ?? []).map((x) => `${x.symbol} ${num(x.qty)} ${t.negotiation.shares} = ${num(x.amount)} USD`).join('; ') || '—'}`
                     : r.text}
                 </span>
                 <span className="muted mono">+{t0 ? Math.max(0, r.at - t0) : 0} ms</span>
