@@ -126,11 +126,15 @@ async function main(): Promise<void> {
   console.log(c.bold('\nSource check'));
   console.log(report.removedUnsourced.length ? report.removedUnsourced.map((x) => `  - ${x}`).join('\n') : '  nothing removed — every number shown has a source');
 
-  const question = lang === 'sr' ? 'Koliko mogu da uštedim do kraja meseca?' : 'How much can I save by the end of the month?';
-  console.log(c.bold(`\nChat › ${question}`));
-  const answer = await k.ask(question);
-  console.log(`  Kasica › ${answer.replace(/\n+/g, '\n           ')}`);
-  console.log(c.dim(`  (answered by: ${k.state.chat[0]!.claims.join(', ') || 'Kasica'} → Kasica)`));
+  // Chat: one default question, or any number of --ask="…" questions (asked in order, so follow-ups work).
+  const asked = process.argv.filter((a) => a.startsWith('--ask=')).map((a) => a.slice('--ask='.length));
+  const questions = asked.length ? asked : [lang === 'sr' ? 'Koliko mogu da uštedim do kraja meseca?' : 'How much can I save by the end of the month?'];
+  for (const question of questions) {
+    console.log(c.bold(`\nChat › ${question}`));
+    const { answer, turn } = await k.askDetailed(question);
+    console.log(`  Kasica › ${answer.replace(/\n+/g, '\n           ')}`);
+    console.log(c.dim(`  (answered by: ${turn.claims.join(', ') || 'Kasica'} → Kasica${turn.removed.length ? `; source check removed ${turn.removed.length}` : ''})`));
+  }
 
   if (mode === 'live') {
     const u = k.state.llm;

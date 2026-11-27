@@ -34,7 +34,7 @@ answer_client in the client's language with 5–10 sentences: (1) the direct ans
 question ("Možete pitati i: …" / "You could also ask: …"). Use the conversation for follow-ups such as "and at the other
 broker?". If no specialist answered, say briefly what Kasica can help with (budget, Kasica indicator, brokers, portfolio)
 and give 3–4 example questions. Write Serbian in Latin script; code converts it to Cyrillic when the client wrote in
-Cyrillic. Never recommend buying or selling.
+Cyrillic. Do not write the not-financial-advice disclaimer; code adds it once. Never recommend buying or selling.
 Use only numbers that appear in the inputs; never compute new ones.`;
 
 export function createJudgeAgent(ctx: KasicaContext): Agent {

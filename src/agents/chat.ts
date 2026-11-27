@@ -170,8 +170,18 @@ export function allowedForTurn(ctx: KasicaContext, turn: ChatTurn): Set<number> 
   return set;
 }
 
+const MODEL_DISCLAIMER = /(ovo nije finansijski savet|this is not financial advice|kasica samo izveštava|kasica only reports)/i;
+
+/** Drop disclaimer sentences a model wrote itself (code appends the disclaimer exactly once). */
+export function stripDisclaimers(text: string): string {
+  return splitSentences(text.replace(/\s*\/\s*(?=This is not financial advice)/gi, ' '))
+    .filter((s) => !MODEL_DISCLAIMER.test(s))
+    .join(' ');
+}
+
 /** Final chat text: Cyrillic when the client wrote in Cyrillic (names, tickers, currencies stay Latin), + sr/en disclaimer. */
-export function withDisclaimer(text: string, cyrillic = false): string {
+export function withDisclaimer(raw: string, cyrillic = false): string {
+  const text = stripDisclaimers(raw);
   return cyrillic ? `${toCyrillic(text)}\n\n${toCyrillic(DISCLAIMER.sr)} / ${DISCLAIMER.en}` : `${text}\n\n${DISCLAIMER.sr} / ${DISCLAIMER.en}`;
 }
 

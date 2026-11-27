@@ -45,3 +45,14 @@ describe('follow-up detection', () => {
     expect(looksLikeFollowUp('Zdravo!')).toBe(false);
   });
 });
+
+describe('chat disclaimer', () => {
+  it('a disclaimer the model wrote itself is removed; code appends it exactly once', async () => {
+    const { withDisclaimer } = await import('../src/agents/chat.js');
+    const out = withDisclaimer(
+      'Ostalo vam je 10 RSD. Ovo nije finansijski savet — Kasica samo izveštava na osnovu sintetičkih i javnih podataka. Možete pitati i: „Šta dalje?”',
+    );
+    expect(out.match(/Ovo nije finansijski savet/g)).toHaveLength(1);
+    expect(out).toMatch(/^Ostalo vam je 10 RSD\. Možete pitati i: „Šta dalje\?”\n\n/);
+  });
+});
